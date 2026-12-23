@@ -1,7 +1,7 @@
 import { loadDraft, saveDraft } from './core/draft.js';
 import { kindOf } from './core/kind.js';
 import { describeSave } from './core/ui.js';
-import { createCodeEditor } from './editor/code.js';
+import { readFile } from './platform/readFile.js';
 import { showInFrame } from './viewers/frame.js';
 import { showEditablePreview } from './viewers/preview.js';
 import { showSource } from './viewers/source.js';
@@ -16,13 +16,22 @@ let draft = null; // { name, text, dirty }
 let view = 'preview';
 let toastTimer;
 
-const editor = createCodeEditor(code, (text) => setText(text));
+let editor;
+
+async function loadEditor() {
+  if (editor) return editor;
+  const { createCodeEditor } = import.meta.env.LEGACY
+    ? await import('./editor/plain.js')
+    : await import('./editor/code.js');
+  editor = createCodeEditor(code, setText);
+  return editor;
+}
 
 /** Short messages; errors stay longer so there is time to read them. */
 function toast(message, { error = false } = {}) {
   const box = $('#toast');
   clearTimeout(toastTimer);
-  box.value = message;
+  box.textContent = message;
   box.hidden = false;
   box.classList.toggle('error', error);
   toastTimer = setTimeout(() => (box.hidden = true), error ? 8000 : 3000);
@@ -56,14 +65,14 @@ async function render(nextView) {
   for (const element of $$('.needs-draft')) element.hidden = false;
   preview.hidden = view !== 'preview';
   code.hidden = view !== 'code';
-  $('#preview-button').ariaPressed = view === 'preview';
-  $('#code-button').ariaPressed = view === 'code';
+  $('#preview-button').setAttribute('aria-pressed', view === 'preview');
+  $('#code-button').setAttribute('aria-pressed', view === 'code');
   $('#preview-button').hidden = kind === 'text';
   $('#format-button').hidden = kind !== 'html' || view !== 'code';
   showMissing([]);
 
   if (view === 'code') {
-    editor.open(draft.text, kind === 'html');
+    (await loadEditor()).open(draft.text, kind === 'html');
   } else if (kind === 'html') {
     showMissing(await showEditablePreview(preview, draft.text, images, setText));
   } else {
@@ -83,7 +92,7 @@ async function openTranslation(files) {
       return;
     }
     if (draft?.dirty && !confirm(`Discard the unexported changes to ${draft.name}?`)) return;
-    const text = (await doc.text()).replace(/\r\n?/g, '\n');
+    const text = (await readFile(doc)).replace(/\r\n?/g, '\n');
     draft = { name: doc.name, text, dirty: false };
     persist();
   }
@@ -107,21 +116,39 @@ async function openSource(file) {
   }
 }
 
+function markExported(message) {
+  draft = { ...draft, dirty: false };
+  persist();
+  toast(message);
+}
+
 function exportTranslation() {
+  // Safari before iOS 13 cannot download a file, so the text is offered for copying instead.
+  if (!('download' in HTMLAnchorElement.prototype)) {
+    $('#copy-text').value = draft.text;
+    $('#copy').hidden = false;
+    return;
+  }
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([draft.text], { type: 'text/plain;charset=utf-8' }));
   link.download = draft.name;
+  document.body.appendChild(link);
   link.click();
+  document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-  draft = { ...draft, dirty: false };
-  persist();
-  toast(`Exported ${draft.name}`);
+  markExported(`Exported ${draft.name}`);
 }
+
+$('#copy-done').addEventListener('click', () => {
+  $('#copy').hidden = true;
+  markExported('Marked as exported');
+});
+$('#copy-cancel').addEventListener('click', () => ($('#copy').hidden = true));
 
 function showPane(pane) {
   $('main').dataset.pane = pane;
   for (const button of $$('.pane-switch button')) {
-    button.ariaPressed = button.dataset.pane === pane;
+    button.setAttribute('aria-pressed', button.dataset.pane === pane);
   }
 }
 

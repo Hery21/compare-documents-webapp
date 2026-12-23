@@ -70,9 +70,32 @@
       </section>
     </main>
 
+    <div id="copy" class="sheet" role="dialog" aria-labelledby="copy-title" hidden>
+      <h2 id="copy-title">Copy your translation</h2>
+      <p>This Safari cannot save files. Tap in the text, choose Select All, then Copy.</p>
+      <textarea id="copy-text" aria-label="Translation text" readonly></textarea>
+      <div class="actions">
+        <button type="button" id="copy-cancel">Cancel</button>
+        <button type="button" id="copy-done" class="primary">I copied it</button>
+      </div>
+    </div>
+
     <output id="toast" hidden></output>
-    <input id="source-input" type="file" accept=".pdf,.docx,.html,.htm,.md,.txt" hidden />
-    <input id="target-input" type="file" accept=".html,.htm,.md,.txt,image/*" multiple hidden />
+    <input
+      id="source-input"
+      type="file"
+      accept=".pdf,.docx,.html,.htm,.md,.txt"
+      class="offscreen"
+      tabindex="-1"
+    />
+    <input
+      id="target-input"
+      type="file"
+      accept=".html,.htm,.md,.txt,image/*"
+      multiple
+      class="offscreen"
+      tabindex="-1"
+    />
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

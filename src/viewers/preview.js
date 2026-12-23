@@ -38,7 +38,7 @@ export async function showEditablePreview(frame, html, images, onChange) {
   showImages(doc, images);
   const style = doc.createElement('style');
   style.textContent = EDIT_STYLE;
-  doc.head.append(style);
+  doc.head.appendChild(style);
 
   for (const block of doc.querySelectorAll('[data-edit]')) {
     // plaintext-only keeps the browser from injecting its own markup while typing or pasting.
