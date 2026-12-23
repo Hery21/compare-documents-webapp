@@ -17,7 +17,9 @@ tests, builds and publishes it, so ask the owner before pushing.
 1. The live page opens on the owner's iPad 3 (iOS 9.3.6) and the file picker now opens, Google Drive
    included. The "helper application" error came from the iPad itself. Not yet confirmed there: a
    whole import, editing, and copying the full translation out with Export.
-2. Work through the real iPad checks under "Get it onto the iPad".
+2. Owner: check that https://api.github.com/zen opens on the iPad 3. Then push, create the private
+   repository and a fine-grained key (that repository only, Contents: read and write), and connect.
+3. Work through the real iPad checks under "Get it onto the iPad".
 
 ## Decisions
 
@@ -25,7 +27,9 @@ tests, builds and publishes it, so ask the owner before pushing.
   Safari ignored it. An empty side shows one Import button; the one by the name appears after import.
 - File pickers have no `accept` filter: Safari ignores file endings but obeys types, so the old
   filter probably allowed only pictures. The app checks the kind itself after picking.
-- Version history (snapshots or GitHub commits) was proposed on 2026-12-23; the owner chose to skip it.
+- Folder: documents can live in a separate **private** GitHub repository, chosen by the owner so the
+  iPad 3 can save. Every Save is a commit. The app checks that the repository is private before each
+  listing and save, and never overwrites a version it did not open. The version list is GitHub's own.
 - Must run on an iPad 3 (32-bit, iOS 9.3.6) and on modern machines: two builds from one source.
 - Look: "Save Room, lived in" (`docs/mockups/concepts.html`), chosen by the owner after a crowded and
   a too simple version. Detail stays on the page frames and the shelf, none near the text. The lamp
@@ -38,7 +42,7 @@ tests, builds and publishes it, so ask the owner before pushing.
   saving it back from a browser loses formatting.
 - HTML stays the translation's format. Preview edits rewrite only the edited block.
 - Format runs only on request, never automatically.
-- Everything runs in the browser. No backend until syncing by file becomes a nuisance.
+- Everything runs in the browser. No backend of our own; Folder talks to GitHub directly.
 - Source and translation scroll independently; no paragraph-by-paragraph alignment.
 
 ## Done
@@ -86,10 +90,13 @@ tests, builds and publishes it, so ask the owner before pushing.
 
 - [x] Add to Home Screen, which opens full screen
 - [ ] Offline use
-- [ ] Sync between devices (needs login and storage)
+- [x] Sync between devices (Folder)
 
 ## Known issues
 
+- Folder was tested only against a stand-in for GitHub, not the real service or a real iPad.
+- The Folder access key is kept in the browser's storage, readable by any page on the same
+  `github.io` address. Use a key limited to the one repository, with an expiry date.
 - Documents look the same in both themes, so the preview stays true. Only the room and code change.
 - `npm run build` takes about 80 seconds, nearly all of it transpiling for iOS 9. Use `npm run dev`
   for quick checks of the modern version.
