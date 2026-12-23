@@ -14,6 +14,57 @@
   --butter: #fff1d6;
   --teal: #215e5d;
   --correction: #9c1c4b;
+  --on-ink: #fff;
+  --surface: #fff;
+  --grid: rgba(255, 255, 255, 0.7);
+  --shadow: rgba(37, 54, 74, 0.35);
+  --selection: #cfe3f7;
+  --code-tag: #0b6158;
+  --code-attribute: #6a3fb0;
+  --code-string: #a3245c;
+  --code-number: #0f5c9c;
+  --code-keyword: #1f4fbf;
+  --code-comment: #5d6b78;
+}
+
+/* The same diary after lights out. Documents keep their own colours and are only dimmed. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e4ecf5;
+  --soft-ink: #a9b8c8;
+  --line: #5a7080;
+  --sky: #1d2c3f;
+  --mint: #1d3d3a;
+  --lilac: #262440;
+  --pink: #4d2a44;
+  --butter: #463a20;
+  --teal: #8fdcc0;
+  --correction: #ff9dbf;
+  --on-ink: #16202e;
+  --surface: #16202e;
+  --grid: rgba(255, 255, 255, 0.06);
+  --shadow: rgba(0, 0, 0, 0.5);
+  --selection: #34507a;
+  --code-tag: #7fdcc0;
+  --code-attribute: #c4b0ff;
+  --code-string: #ffa6c9;
+  --code-number: #8fc7ff;
+  --code-keyword: #9db8ff;
+  --code-comment: #93a3b3;
+}
+
+[data-theme='dark'] iframe,
+[data-theme='dark'] #source-view canvas {
+  opacity: 0.82;
+}
+
+/* Cleaner dimming where memory allows; on an iPad 3 a filter on a long page is too costly. */
+@supports (aspect-ratio: 1 / 1) {
+  [data-theme='dark'] iframe,
+  [data-theme='dark'] #source-view canvas {
+    opacity: 1;
+    filter: brightness(0.82);
+  }
 }
 
 * {
@@ -66,10 +117,10 @@ button {
   font: inherit;
   font-weight: 600;
   color: var(--ink);
-  background: #fff;
+  background: var(--surface);
   border: 2px solid var(--ink);
   border-radius: 3px;
-  box-shadow: 3px 3px 0 rgba(37, 54, 74, 0.35);
+  box-shadow: 3px 3px 0 var(--shadow);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -81,7 +132,7 @@ button:active {
 }
 
 button:focus {
-  outline: 3px solid #145c96;
+  outline: 3px solid var(--code-number);
   outline-offset: 2px;
 }
 
@@ -91,7 +142,7 @@ button:focus:not(:focus-visible) {
 
 button.primary,
 .segmented button[aria-pressed='true'] {
-  color: #fff;
+  color: var(--on-ink);
   background: var(--ink);
 }
 
@@ -213,8 +264,8 @@ h1::before {
   -webkit-overflow-scrolling: touch;
   background-color: var(--lilac);
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.7) 1px, transparent 1px);
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
@@ -231,7 +282,7 @@ iframe {
 #code,
 .cm-editor {
   height: 100%;
-  background: #fff;
+  background: var(--surface);
 }
 
 #code {
@@ -247,7 +298,7 @@ iframe {
 
 /* 16px stops iPad Safari zooming the page when the editor takes focus. */
 .cm-content,
-.plain-code,
+.CodeMirror,
 .sheet textarea {
   font:
     16px/1.5 Menlo,
@@ -255,14 +306,102 @@ iframe {
     monospace;
 }
 
-.plain-code {
+/* Editor chrome and code colours, shared by CodeMirror 6 (cm-editor, tok-) and 5 (CodeMirror, cm-). */
+#code .CodeMirror {
   -webkit-flex: 1;
   flex: 1;
-  width: 100%;
+  height: auto;
   min-height: 0;
-  padding: 0.75rem;
-  border: 0;
-  resize: none;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+#code .cm-gutters,
+#code .CodeMirror-gutters {
+  color: var(--soft-ink);
+  background: var(--sky);
+  border-right: 1px solid var(--line);
+}
+
+#code .CodeMirror-linenumber {
+  color: var(--soft-ink);
+}
+
+#code .cm-activeLine,
+#code .cm-activeLineGutter {
+  background: rgba(127, 160, 200, 0.14);
+}
+
+#code .cm-cursor,
+#code .CodeMirror-cursor {
+  border-left-color: var(--ink);
+}
+
+#code .cm-selectionBackground,
+#code .CodeMirror-selected {
+  background: var(--selection);
+}
+
+#code .cm-panels,
+#code .cm-panel,
+.cm-editor .cm-tooltip {
+  color: var(--ink);
+  background: var(--pink);
+}
+
+#code .cm-panel-lint ul [aria-selected] {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+#code .tok-typeName,
+#code .cm-tag {
+  color: var(--code-tag);
+}
+
+#code .tok-propertyName,
+#code .cm-attribute,
+#code .cm-property {
+  color: var(--code-attribute);
+}
+
+#code .tok-string,
+#code .cm-string {
+  color: var(--code-string);
+}
+
+#code .tok-number,
+#code .tok-atom,
+#code .cm-number,
+#code .cm-atom {
+  color: var(--code-number);
+}
+
+#code .tok-keyword,
+#code .tok-className,
+#code .cm-keyword,
+#code .cm-qualifier,
+#code .cm-def,
+#code .cm-builtin,
+#code .cm-variable-2,
+#code .cm-variable-3 {
+  color: var(--code-keyword);
+}
+
+#code .cm-error {
+  color: var(--correction);
+}
+
+#code .tok-comment,
+#code .tok-meta,
+#code .cm-comment,
+#code .cm-meta {
+  color: var(--code-comment);
+}
+
+#code .tok-punctuation,
+#code .cm-bracket {
+  color: var(--soft-ink);
 }
 
 .problems {
@@ -270,7 +409,6 @@ iframe {
   overflow: auto;
   margin: 0;
   padding: 0.75rem;
-  white-space: pre-wrap;
   background: var(--pink);
   border-top: 2px solid var(--line);
 }
@@ -288,9 +426,9 @@ iframe {
   margin: 14vh auto 0;
   padding-bottom: 1.5rem;
   text-align: center;
-  background: #fff;
+  background: var(--surface);
   border: 2px solid var(--ink);
-  box-shadow: 6px 6px 0 rgba(37, 54, 74, 0.25);
+  box-shadow: 6px 6px 0 var(--shadow);
 }
 
 .empty h2 {
@@ -321,6 +459,8 @@ iframe {
 }
 
 .sheet textarea {
+  color: var(--ink);
+  background: var(--surface);
   -webkit-flex: 1;
   flex: 1;
   margin: 0.75rem 0;
@@ -336,13 +476,14 @@ iframe {
   position: fixed;
   left: 1rem;
   right: 1rem;
-  bottom: 1rem;
+  /* Below the headers, clear of the problem list at the bottom. */
+  top: 8rem;
   z-index: 3;
   max-width: 28rem;
   margin: 0 auto;
   padding: 0.6rem 1rem;
   text-align: center;
-  color: #fff;
+  color: var(--on-ink);
   background: var(--ink);
   box-shadow: 4px 4px 0 var(--mint);
 }
@@ -372,8 +513,18 @@ iframe {
     margin: 0.5rem 0.75rem;
   }
 
-  .pane-switch button {
+  .pane-switch .segmented,
+  .pane-switch .segmented button {
     -webkit-flex: 1;
     flex: 1;
+  }
+
+  .pane-switch .theme-toggle {
+    margin-left: 0.6rem;
+  }
+
+  /* The switch bar already has one. */
+  header .theme-toggle {
+    display: none;
   }
 }

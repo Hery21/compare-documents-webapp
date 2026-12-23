@@ -8,9 +8,12 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <nav class="pane-switch segmented" aria-label="Show">
-      <button type="button" data-pane="source">Source</button>
-      <button type="button" data-pane="target">Translation</button>
+    <nav class="pane-switch" aria-label="Show">
+      <div class="segmented">
+        <button type="button" data-pane="source">Source</button>
+        <button type="button" data-pane="target">Translation</button>
+      </div>
+      <button type="button" class="theme-toggle">Dark</button>
     </nav>
 
     <main data-pane="target">
@@ -20,13 +23,16 @@
             <h1 id="source-name">Source</h1>
             <p id="source-state">The original, read only</p>
           </div>
-          <button type="button" data-opens="source-input">Open</button>
+          <div class="actions">
+            <button type="button" class="theme-toggle">Dark</button>
+            <button type="button" data-opens="source-input">Import</button>
+          </div>
         </header>
         <div class="view" id="source-view">
           <div class="empty">
-            <h2>Open the original</h2>
+            <h2>Import the original</h2>
             <p>PDF, Word, HTML, Markdown or text. It is only for reading.</p>
-            <button type="button" class="primary" data-opens="source-input">Choose file</button>
+            <button type="button" class="primary" data-opens="source-input">Import original</button>
           </div>
         </div>
       </section>
@@ -43,7 +49,7 @@
               <button id="code-button" type="button">Code</button>
             </div>
             <button id="format-button" type="button" hidden>Format</button>
-            <button type="button" data-opens="target-input">Open</button>
+            <button type="button" data-opens="target-input">Import</button>
             <button id="export-button" type="button" class="primary needs-draft" hidden>
               Export
             </button>
@@ -55,9 +61,11 @@
         </div>
         <div class="view">
           <div class="empty" id="target-empty">
-            <h2>Open your translation</h2>
+            <h2>Import your translation</h2>
             <p>HTML, Markdown or text. Select its pictures at the same time to see them.</p>
-            <button type="button" class="primary" data-opens="target-input">Choose files</button>
+            <button type="button" class="primary" data-opens="target-input">
+              Import translation
+            </button>
           </div>
           <iframe
             id="preview"

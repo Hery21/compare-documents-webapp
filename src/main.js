@@ -1,5 +1,6 @@
 import { loadDraft, saveDraft } from './core/draft.js';
 import { kindOf } from './core/kind.js';
+import { otherTheme, readTheme, saveTheme } from './core/theme.js';
 import { describeSave } from './core/ui.js';
 import { readFile } from './platform/readFile.js';
 import { showInFrame } from './viewers/frame.js';
@@ -21,7 +22,7 @@ let editor;
 async function loadEditor() {
   if (editor) return editor;
   const { createCodeEditor } = import.meta.env.LEGACY
-    ? await import('./editor/plain.js')
+    ? await import('./editor/codeLegacy.js')
     : await import('./editor/code.js');
   editor = createCodeEditor(code, setText);
   return editor;
@@ -106,13 +107,13 @@ async function openSource(file) {
     return;
   }
   showPane('source');
-  toast(`Opening ${file.name}…`);
+  toast(`Importing ${file.name}…`);
   try {
     await showSource($('#source-view'), file, kind);
     $('#source-name').textContent = file.name;
-    toast(`Opened ${file.name}`);
+    toast(`Imported ${file.name}`);
   } catch (error) {
-    toast(`Could not open ${file.name}: ${error.message}`, { error: true });
+    toast(`Could not import ${file.name}: ${error.message}`, { error: true });
   }
 }
 
@@ -147,9 +148,27 @@ $('#copy-cancel').addEventListener('click', () => ($('#copy').hidden = true));
 
 function showPane(pane) {
   $('main').dataset.pane = pane;
-  for (const button of $$('.pane-switch button')) {
+  for (const button of $$('[data-pane][type]')) {
     button.setAttribute('aria-pressed', button.dataset.pane === pane);
   }
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  for (const button of $$('.theme-toggle')) {
+    button.textContent = theme === 'dark' ? 'Light' : 'Dark';
+    button.setAttribute('aria-label', `Switch to ${otherTheme(theme)} theme`);
+  }
+}
+
+let theme = readTheme(localStorage, matchMedia('(prefers-color-scheme: dark)').matches);
+applyTheme(theme);
+for (const button of $$('.theme-toggle')) {
+  button.addEventListener('click', () => {
+    theme = otherTheme(theme);
+    saveTheme(localStorage, theme);
+    applyTheme(theme);
+  });
 }
 
 for (const button of $$('[data-opens]')) {
@@ -167,7 +186,7 @@ $('#target-input').addEventListener('change', async ({ target }) => {
   showPane('target');
   await openTranslation(files);
 });
-for (const button of $$('.pane-switch button')) {
+for (const button of $$('[data-pane][type]')) {
   button.addEventListener('click', () => showPane(button.dataset.pane));
 }
 $('#preview-button').addEventListener('click', () => render('preview'));
