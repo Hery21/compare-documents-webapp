@@ -19,3 +19,15 @@ test('takes the file name from a relative image path', () => {
   assert.equal(baseName('images/compressed/a%20b.jpg?v=1'), 'a b.jpg');
   assert.equal(baseName('A.JPG'), 'A.JPG');
 });
+
+// Safari 9 ignores the CSP meta tag, so active content has to be gone from the markup itself.
+test('removes scripts, handlers and script URLs from the preview copy', () => {
+  const out = blockScripts(
+    '<p onclick="a()" class="k">x<script>b()</script></p><a href=" JavaScript:c()">y</a>' +
+      '<svg><script>d()</script></svg><img src="i.png" ONERROR=e()>' +
+      '<iframe srcdoc="<script>f()</script>"></iframe><meta http-equiv="refresh" content="0;url=z">',
+  );
+  assert.doesNotMatch(out, /[abcdef]\(\)|onclick|onerror|javascript:|srcdoc|refresh/i);
+  assert.match(out, /<p class="k">x<\/p>/);
+  assert.match(out, /<img src="i.png">/);
+});

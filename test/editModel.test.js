@@ -40,3 +40,11 @@ test('later blocks stay correct after earlier edits change length or empty a blo
 test('skips elements without an explicit end tag', () => {
   assert.equal(createEditModel('<p>unclosed<p>closed</p>').blockCount, 1);
 });
+
+test('leaves blocks holding scripts or handlers to the code view, so nothing gets stripped', () => {
+  const html = '<p>a <a onclick="x()">b</a></p><p>c<script>d()</script></p><p>e</p>';
+  const model = createEditModel(html);
+  assert.equal(model.blockCount, 1); // only "e": the link has a handler itself
+  model.update(0, 'f');
+  assert.equal(model.source, html.replace('>e<', '>f<'));
+});
