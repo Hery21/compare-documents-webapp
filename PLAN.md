@@ -11,10 +11,12 @@ Review a translation next to its source and fix the translation, on a laptop or 
 
 ## Next up
 
-Waiting on a decision: how to use it on the iPad.
+Publish to GitHub Pages (chosen 2026-12-23). The workflow is ready; nothing is pushed yet.
 
-- **GitHub Pages:** works anywhere. The page is public; documents stay in the browser.
-- **Home Wi-Fi first** (`npm run dev -- --host`): nothing goes online; the laptop must be on.
+1. Decide whether to replace the personal email in the commit history before the first push.
+2. Owner creates an empty public repository on github.com (the `gh` CLI is not installed).
+3. In the repository: Settings, Pages, Source: "GitHub Actions".
+4. Add it as `origin` and push `main`; check the workflow run and open the page.
 
 ## Decisions
 
@@ -40,7 +42,9 @@ Waiting on a decision: how to use it on the iPad.
 
 ### 1. Get it onto the iPad
 
-- [ ] Choose hosting (see "Next up") and set it up
+- [x] Choose hosting: GitHub Pages
+- [x] Deploy workflow (`.github/workflows/pages.yml`)
+- [ ] Create the repository, push, and confirm the page loads
 - [ ] Test on the real iPad: opening files from Files, typing in the preview, Export,
       portrait and landscape, a large PDF
 
