@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compare Document</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header>
+      <label class="button">
+        Open source
+        <input id="source-input" type="file" accept=".pdf,.docx,.html,.htm,.md,.txt" />
+      </label>
+      <label class="button">
+        Open translation
+        <input id="target-input" type="file" accept=".html,.htm,.md,.txt,image/*" multiple />
+      </label>
+      <span class="group" role="group" aria-label="View">
+        <button id="preview-button" type="button">Preview</button>
+        <button id="code-button" type="button">Code</button>
+      </span>
+      <button id="format-button" type="button">Format</button>
+      <button id="export-button" type="button">Export</button>
+      <span class="group tabs" role="group" aria-label="Pane">
+        <button type="button" data-pane="source">Source</button>
+        <button type="button" data-pane="target">Translation</button>
+      </span>
+      <output id="status"></output>
+    </header>
+    <main data-pane="target">
+      <section id="source" aria-label="Source document">
+        <p class="hint">Open the original document.</p>
+      </section>
+      <section id="target" aria-label="Translation">
+        <p class="hint" id="target-hint">
+          Open your translation. Pick its images at the same time to see them.
+        </p>
+        <iframe
+          id="preview"
+          title="Translation preview"
+          sandbox="allow-same-origin allow-scripts"
+          hidden
+        ></iframe>
+        <div id="code" hidden></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

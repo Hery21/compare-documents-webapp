@@ -1,0 +1,128 @@
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font:
+    15px system-ui,
+    sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid #ccc;
+}
+
+button,
+.button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  color: #222;
+  background: #fff;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button[aria-pressed='true'] {
+  background: #dce8ff;
+  border-color: #4a78d0;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Visually hidden but still focusable, unlike display: none. */
+.button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.button:focus-within {
+  outline: 2px solid #4a78d0;
+}
+
+.group {
+  display: inline-flex;
+  gap: 2px;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+section {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#source {
+  border-right: 1px solid #ccc;
+}
+
+iframe,
+#code,
+.cm-editor {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+iframe {
+  display: block;
+}
+
+#source canvas {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.hint {
+  padding: 1rem;
+  color: #666;
+}
+
+.tabs {
+  display: none;
+}
+
+/* Portrait iPad and phones: one pane at a time. */
+@media (max-width: 899px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+
+  main[data-pane='target'] #source,
+  main[data-pane='source'] #target {
+    display: none;
+  }
+
+  .tabs {
+    display: inline-flex;
+  }
+}
