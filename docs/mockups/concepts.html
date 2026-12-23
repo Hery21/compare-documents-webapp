@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compare Document: design concepts</title>
+    <style>
+      /* Everything sits on a 2px grid: lettering at 2px, frames and sprites at 4px. */
+      :root {
+        --k: #2e2447;
+        --lav: #c9bfe8;
+        --lav2: #a99bd4;
+        --mint: #b5e0cd;
+        --mint2: #8cc4ae;
+        --cream: #f6ecd6;
+        --cream2: #dfcfae;
+        --pink: #e8b7c4;
+        --pink2: #cf93a6;
+        --blue: #8ba1cc;
+        --blue2: #5f76a5;
+        --paper: #fffdf6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: var(--k);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      canvas {
+        display: block;
+        flex: none;
+        image-rendering: pixelated;
+      }
+      .picker {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        padding: 6px 10px;
+        background: #fff;
+        border-bottom: 2px solid var(--k);
+      }
+      .picker div {
+        display: flex;
+        gap: 4px;
+      }
+      .picker button {
+        min-height: 40px;
+        padding: 0 12px;
+        font: inherit;
+        font-size: 14px;
+        color: inherit;
+        background: #fff;
+        border: 2px solid var(--k);
+      }
+      .picker button[aria-pressed='true'] {
+        color: #fff;
+        background: var(--k);
+      }
+      #stage {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+      }
+      .fill {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+      }
+      /* Pixel frame: four solid shadows leave the corner pixels empty. */
+      .frame {
+        --f: var(--k);
+        margin: 4px;
+        box-shadow:
+          0 -4px 0 var(--f),
+          0 4px 0 var(--f),
+          -4px 0 0 var(--f),
+          4px 0 0 var(--f);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        margin: 4px;
+        padding: 0 14px 4px;
+        color: inherit;
+        background: var(--b, var(--cream));
+        border: 0;
+        cursor: pointer;
+        box-shadow:
+          inset 0 -4px 0 var(--d, var(--cream2)),
+          0 -4px 0 var(--k),
+          0 4px 0 var(--k),
+          -4px 0 0 var(--k),
+          4px 0 0 var(--k);
+      }
+      .btn:active,
+      .btn[aria-pressed='true'] {
+        padding: 4px 14px 0;
+        box-shadow:
+          inset 0 4px 0 var(--d, var(--cream2)),
+          0 -4px 0 var(--k),
+          0 4px 0 var(--k),
+          -4px 0 0 var(--k),
+          4px 0 0 var(--k);
+      }
+      button:focus-visible {
+        outline: 4px solid var(--blue2);
+        outline-offset: 6px;
+      }
+      .pk {
+        --b: var(--pink);
+        --d: var(--pink2);
+      }
+      .mt {
+        --b: var(--mint);
+        --d: var(--mint2);
+      }
+      .lv {
+        --b: var(--lav);
+        --d: var(--lav2);
+      }
+      .doc {
+        height: 100%;
+        overflow: auto;
+        padding: 30px 40px;
+        background: var(--paper);
+        font:
+          18px/1.75 Georgia,
+          serif;
+      }
+      .doc h2 {
+        margin: 0 0 14px;
+        font-size: 26px;
+        font-weight: 400;
+      }
+      .doc p {
+        margin: 0 0 1em;
+        max-width: 34em;
+      }
+      .doc .on {
+        outline: 4px solid var(--blue);
+        outline-offset: 4px;
+      }
+      .empty {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 20px;
+        text-align: center;
+      }
+      .empty p {
+        margin: 0;
+        max-width: 20em;
+      }
+
+      /* 1. Pocket Dictionary */
+      .dict {
+        padding: 14px;
+        background: var(--lav);
+        flex-direction: row;
+      }
+      .half {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        background: var(--cream);
+        box-shadow:
+          inset 0 4px 0 #fff9ea,
+          inset 0 -8px 0 var(--cream2),
+          0 -4px 0 var(--k),
+          0 4px 0 var(--k),
+          -4px 0 0 var(--k),
+          4px 0 0 var(--k);
+      }
+      .hinge {
+        width: 28px;
+        margin: 36px 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .hinge i {
+        height: 120px;
+        background: var(--lav2);
+        box-shadow:
+          inset 8px 0 0 var(--lav),
+          0 -4px 0 var(--k),
+          0 4px 0 var(--k);
+      }
+      .lcd {
+        height: 52px;
+        padding: 0 12px;
+        background: #c3d6bd;
+        box-shadow:
+          inset 0 4px 0 #a3b99f,
+          0 -4px 0 var(--k),
+          0 4px 0 var(--k),
+          -4px 0 0 var(--k),
+          4px 0 0 var(--k);
+      }
+      .keys {
+        justify-content: space-between;
+        padding-bottom: 8px;
+        gap: 6px;
+      }
+
+      /* 2. Save Room */
+      .room {
+        background: #463a68;
+      }
+      .room .panes {
+        display: flex;
+        gap: 12px;
+        padding: 10px 14px;
+      }
+      .rpg {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        margin: 4px;
+        background: #59508a;
+        box-shadow:
+          inset 0 0 0 4px var(--blue),
+          0 -4px 0 #211936,
+          0 4px 0 #211936,
+          -4px 0 0 #211936,
+          4px 0 0 #211936;
+        padding: 8px;
+      }
+      .rpg > .row {
+        padding: 2px 8px 6px;
+        min-height: 56px;
+      }
+      .talk {
+        margin: 4px 18px 16px;
+        padding: 12px 18px;
+        background: #59508a;
+        box-shadow:
+          inset 0 0 0 4px var(--cream),
+          0 -4px 0 #211936,
+          0 4px 0 #211936,
+          -4px 0 0 #211936,
+          4px 0 0 #211936;
+      }
+
+      /* Save Room, calmer: one shelf, one button, two things on it. */
+      .calm {
+        --wall: #463a68;
+        --edge: #211936;
+        --shelf: #7a6488;
+        --text: var(--cream);
+        color: var(--text);
+        background: var(--wall);
+      }
+      .calm.lit {
+        --wall: #d6cdee;
+        --edge: var(--k);
+        --shelf: #a99bd4;
+        --text: var(--k);
+      }
+      .calm .panes {
+        display: flex;
+        gap: 28px;
+        padding: 8px 24px 24px;
+      }
+      .calm .pane {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .calm .pane > .row {
+        min-height: 52px;
+        padding: 0 4px;
+      }
+      .calm .page {
+        --f: var(--edge);
+        background: var(--paper);
+        color: var(--k);
+      }
+      .calm .doc .on {
+        outline: 0;
+        box-shadow:
+          -12px 0 0 var(--paper),
+          -16px 0 0 var(--pink2);
+      }
+      .calm .shelf {
+        height: 84px;
+        padding: 0 28px;
+        align-items: flex-end;
+        border-bottom: 16px solid var(--shelf);
+        box-shadow: inset 0 -4px 0 var(--edge);
+      }
+      .calm .shelf > * {
+        margin-bottom: 4px;
+      }
+      .calm .shelf .say {
+        margin-bottom: 26px;
+      }
+      .calm .shelf .btn {
+        margin-bottom: 18px;
+      }
+      .flat {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 8px;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+
+      /* 3. The Original and the Copy */
+      .books {
+        flex-direction: row;
+        gap: 22px;
+        padding: 12px 20px 26px;
+        background: var(--cream);
+      }
+      .bk {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .bk.off {
+        top: 8px;
+        left: 4px;
+      }
+      .bk > .row {
+        align-items: flex-end;
+        gap: 10px;
+        height: 100px;
+        padding: 0 6px;
+      }
+      .bk > .row .btn {
+        margin-bottom: 14px;
+      }
+      .bk > .row .name {
+        margin-bottom: 20px;
+      }
+      .cover {
+        flex: 1;
+        min-height: 0;
+        margin: 4px;
+        padding: 12px 12px 20px 28px;
+        background: var(--c);
+        box-shadow:
+          inset 16px 0 0 var(--c2),
+          inset 0 -8px 0 var(--c2),
+          0 -4px 0 var(--k),
+          0 4px 0 var(--k),
+          -4px 0 0 var(--k),
+          4px 0 0 var(--k);
+      }
+      .cover > * {
+        box-shadow:
+          4px 4px 0 var(--cream2),
+          8px 8px 0 #fff;
+      }
+
+      /* 4. Night Shift Copy Shop */
+      .shop {
+        background-color: #6d63a0;
+        background-image:
+          linear-gradient(#5d538f 4px, transparent 4px),
+          linear-gradient(90deg, #5d538f 4px, transparent 4px);
+        background-size: 64px 64px;
+      }
+      .machine {
+        position: relative;
+        z-index: 1;
+        margin: 4px 24px 0;
+        padding: 12px 18px 0;
+        background: var(--cream);
+        box-shadow:
+          inset 0 4px 0 #fff9ea,
+          0 -4px 0 var(--k),
+          0 4px 0 var(--k),
+          -4px 0 0 var(--k),
+          4px 0 0 var(--k);
+      }
+      .slots {
+        display: flex;
+        gap: 28px;
+        padding: 12px 8px 14px;
+      }
+      .slots i {
+        flex: 1;
+        height: 12px;
+        background: var(--k);
+        box-shadow: 0 4px 0 var(--cream2);
+      }
+      .sheets {
+        display: flex;
+        gap: 60px;
+        margin-top: -14px;
+        padding: 0 64px 24px;
+        position: relative;
+        z-index: 2;
+      }
+      .sheet {
+        flex: 1;
+        min-width: 0;
+        background: var(--paper);
+        box-shadow:
+          -4px 0 0 var(--k),
+          4px 0 0 var(--k),
+          0 4px 0 var(--k),
+          8px 8px 0 4px #4b4279;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="picker" aria-label="Mockup controls">
+      <div id="concepts"></div>
+      <div id="states"></div>
+    </nav>
+    <div id="stage"></div>
+    <script>
+      const C = {
+        k: '#2e2447',
+        lav: '#c9bfe8',
+        lav2: '#a99bd4',
+        mint: '#b5e0cd',
+        mint2: '#8cc4ae',
+        cream: '#f6ecd6',
+        cream2: '#dfcfae',
+        pink: '#e8b7c4',
+        pink2: '#cf93a6',
+        blue: '#8ba1cc',
+        blue2: '#5f76a5',
+        paper: '#fffdf6',
+        lcd: '#c3d6bd',
+        lcdk: '#3f5146',
+      };
+
+      // 5x7 lettering, one byte per column, from space to z.
+      const FONT =
+        '0000000000 00005F0000 0007000700 147F147F14 242A7F2A12 2313086462 3649562050 0008070300 001C224100 0041221C00 2A1C7F1C2A 08083E0808 0080703000 0808080808 0000606000 2010080402 3E5149453E 00427F4000 7249494946 2141494D33 1814127F10 2745454539 3C4A494931 4121110907 3649494936 464949291E 0000140000 0040340000 0008142241 1414141414 0041221408 0201590906 3E415D594E 7C1211127C 7F49494936 3E41414122 7F4141413E 7F49494941 7F09090901 3E41415173 7F0808087F 00417F4100 2040413F01 7F08142241 7F40404040 7F021C027F 7F0408107F 3E4141413E 7F09090906 3E4151215E 7F09192946 2649494932 03017F0103 3F4040403F 1F2040201F 3F4038403F 6314081463 0304780403 6159494D43 007F414141 0204081020 004141417F 0402010204 4040404040 0003070800 2054547840 7F28444438 3844444428 384444287F 3854545418 00087E0902 18A4A49C78 7F08040478 00447D4000 2040403D00 7F10284400 00417F4000 7C04780478 7C08040478 3844444438 FC18242418 18242418FC 7C08040408 4854545424 04043F4424 3C4040207C 1C2040201C 3C4030403C 4428102844 4C9090907C 4464544C44'.split(
+          ' ',
+        );
+      const glyph = (ch) => {
+        const hex = FONT[ch.charCodeAt(0) - 32] || FONT[31];
+        const cols = hex.match(/../g).map((h) => parseInt(h, 16));
+        if (ch === ' ') return [0, 0, 0];
+        while (!cols[0]) cols.shift();
+        while (!cols[cols.length - 1]) cols.pop();
+        return cols;
+      };
+      const t = (text, color = 'k', scale = 2) =>
+        `<canvas data-text="${text}" data-color="${color}" data-scale="${scale}" role="img" aria-label="${text}"></canvas>`;
+      const s = (name, scale = 4) =>
+        `<canvas data-sprite="${name}" data-scale="${scale}"></canvas>`;
+
+      const box = (r, x, y, w, h, fill, hi, lo) => {
+        r('k', x + 1, y, w - 2, h);
+        r('k', x, y + 1, w, h - 2);
+        r(fill, x + 1, y + 1, w - 2, h - 2);
+        r(hi, x + 1, y + 1, w - 2, 1);
+        r(lo, x + 1, y + h - 2, w - 2, 1);
+        r(lo, x + w - 2, y + 2, 1, h - 3);
+      };
+      // Everyone gets the same straight mouth. Only the eyes ever move.
+      const face = (r, x, y, st, c = 'k', crooked = 0) => {
+        const dx = st === 'edit' ? 1 : 0;
+        const h = st === 'done' ? 1 : 2;
+        r(c, x + dx, y + 2 - h, 2, h);
+        r(c, x + 7 + dx, y + 2 - h + crooked, 2, h);
+        r(c, x + 3, y + 5, 3 + crooked, 1);
+      };
+
+      const SPRITES = {
+        lcdface: [16, 9, (r, st) => face(r, 3, 1, st, 'lcdk')],
+        dict: [
+          46,
+          38,
+          (r, st) => {
+            box(r, 5, 0, 36, 19, 'cream', 'paper', 'cream2');
+            r('k', 8, 3, 30, 12);
+            r('lcd', 9, 4, 28, 10);
+            r('mint2', 9, 4, 28, 1);
+            face(r, 18, 6, st, 'lcdk');
+            r('k', 9, 18, 28, 4);
+            r('lav2', 10, 19, 8, 2);
+            r('lav2', 28, 19, 8, 2);
+            box(r, 1, 21, 44, 16, 'cream', 'paper', 'cream2');
+            for (let row = 0; row < 3; row++)
+              for (let i = 0; i < 9; i++) {
+                const c = row === 2 && i > 6 ? 'pink' : (i + row) % 5 === 0 ? 'mint' : 'lav';
+                r('k', 5 + i * 4, 24 + row * 4, 3, 3);
+                r(c, 5 + i * 4, 24 + row * 4, 3, 2);
+              }
+          },
+        ],
+        card: [
+          22,
+          27,
+          (r, st) => {
+            box(r, 0, 0, 22, 27, 'blue', 'lav', 'blue2');
+            r(null, 19, 0, 3, 3);
+            r('k', 18, 0, 1, 3);
+            r('k', 18, 3, 4, 1);
+            for (let i = 0; i < 4; i++) r('cream2', 3 + i * 4, 2, 2, 3);
+            r('k', 3, 7, 16, 11);
+            r('cream', 4, 8, 14, 9);
+            face(r, 6, 10, st);
+            for (let i = 0; i < 4; i++) {
+              r('k', 3 + i * 4, 20, 4, 4);
+              r(
+                st === 'none' ? 'blue2' : st === 'done' ? 'mint' : i < 3 ? 'pink' : 'blue2',
+                4 + i * 4,
+                21,
+                2,
+                2,
+              );
+            }
+          },
+        ],
+        original: [
+          24,
+          25,
+          (r, st) => {
+            box(r, 0, 0, 24, 25, 'blue', 'lav', 'blue2');
+            r('blue2', 1, 1, 3, 23);
+            r('k', 4, 1, 1, 23);
+            r('cream', 8, 4, 12, 2);
+            face(r, 9, 10, st === 'none' ? 'none' : 'still');
+            r('k', 5, 21, 18, 1);
+            r('paper', 5, 22, 18, 1);
+          },
+        ],
+        copy: [
+          26,
+          25,
+          (r, st) => {
+            const off = st === 'done' ? 0 : 1;
+            box(r, off, 0, 24, 25, 'pink', 'paper', 'pink2');
+            r('pink2', 1 + off, 1, 3, 23);
+            r('k', 4 + off, 1, 1, 23);
+            r('cream', 8 + off, 4 + off, 12 - off * 3, 2);
+            face(r, 9, 10, st, 'k', off);
+            r('k', 5 + off, 21, 18, 1);
+            r('paper', 5 + off, 22, 18, 1);
+            if (off) {
+              r(null, 22, 0, 4, 1);
+              r('k', 21, 0, 1, 4);
+              r('k', 21, 3, 4, 1);
+              r('paper', 22, 1, 2, 2);
+            }
+          },
+        ],
+        copier: [
+          50,
+          40,
+          (r, st) => {
+            box(r, 3, 0, 44, 8, 'cream2', 'cream', 'lav2');
+            box(r, 0, 7, 50, 27, 'cream', 'paper', 'cream2');
+            r('k', 31, 10, 16, 9);
+            r('lav', 32, 11, 14, 7);
+            r(st === 'edit' ? 'pink' : 'mint', 34, 13, 2, 2);
+            r('lav2', 38, 13, 2, 2);
+            r('lav2', 42, 13, 2, 2);
+            face(r, 9, 12, st);
+            r('k', 5, 23, 40, 3);
+            r('cream2', 5, 26, 40, 1);
+            if (st === 'done') {
+              r('k', 14, 24, 22, 12);
+              r('paper', 15, 24, 20, 11);
+              r('lav2', 18, 28, 13, 1);
+              r('lav2', 18, 31, 9, 1);
+            }
+            r('k', 4, 34, 6, 4);
+            r('k', 40, 34, 6, 4);
+            r('lav2', 5, 35, 4, 2);
+            r('lav2', 41, 35, 4, 2);
+          },
+        ],
+        lamp: [
+          16,
+          17,
+          (r) => {
+            r('k', 3, 0, 10, 4);
+            r('k', 1, 3, 14, 5);
+            r(lamp ? 'cream' : 'lav2', 4, 1, 8, 3);
+            r(lamp ? 'cream' : 'lav2', 2, 4, 12, 3);
+            r(lamp ? 'cream2' : 'blue2', 2, 6, 12, 1);
+            r('k', 7, 8, 2, 8);
+            r('k', 4, 15, 8, 2);
+          },
+        ],
+        // The two eyes on the machine; its paper slot is the mouth.
+        eyes: [
+          14,
+          5,
+          (r, st) => {
+            const dx = st === 'edit' ? 2 : 0;
+            const h = st === 'done' ? 1 : 3;
+            r('k', 1 + dx, 4 - h, 3, h);
+            r('k', 9 + dx, 4 - h, 3, h);
+          },
+        ],
+        room: [
+          300,
+          24,
+          (r) => {
+            r('#59508a', 0, 0, 300, 24);
+            for (let x = 0; x < 300; x += 12) r('#62589a', x, 0, 6, 20);
+            // Lamp light: stepped rings of dither, no gradient.
+            for (let y = 0; y < 20; y++)
+              for (let x = 14; x < 74; x++) {
+                const d = Math.max(Math.abs(x - 44) / 1.6, Math.abs(y - 8));
+                if (
+                  d < 9 ||
+                  (d < 14 && (x + y) % 2 === 0) ||
+                  (d < 18 && x % 4 === 0 && y % 2 === 0)
+                )
+                  r('#8a7a9c', x, y);
+              }
+            r('#211936', 0, 20, 300, 1);
+            r('#7a6488', 0, 21, 300, 3);
+            for (let x = 5; x < 300; x += 22) r('#5e4a70', x, 21, 1, 3);
+            // Lamp
+            r('k', 38, 2, 12, 8);
+            r('k', 36, 5, 16, 5);
+            r('cream', 39, 3, 10, 6);
+            r('cream', 37, 6, 14, 3);
+            r('cream2', 37, 8, 14, 1);
+            r('k', 43, 10, 2, 9);
+            r('k', 39, 18, 10, 2);
+            // Radio, on, playing nothing
+            box(r, 92, 9, 22, 11, 'pink', 'paper', 'pink2');
+            r('k', 95, 12, 5, 5);
+            r('pink2', 96, 13, 3, 3);
+            r('lcd', 103, 12, 8, 3);
+            r('k', 104, 13, 1, 1);
+            r('k', 108, 13, 1, 1);
+            r('k', 110, 3, 1, 6);
+            // Window, night
+            r('k', 150, 2, 26, 15);
+            r('blue2', 151, 3, 24, 13);
+            r('k', 162, 3, 2, 13);
+            r('k', 151, 9, 24, 1);
+            r('cream', 168, 4, 4, 4);
+            r('blue2', 168, 4, 1, 1);
+            r('cream', 155, 6);
+            r('cream', 158, 12);
+            // Filing cabinet
+            box(r, 204, 4, 16, 16, 'mint', 'paper', 'mint2');
+            r('k', 205, 11, 14, 1);
+            r('k', 210, 7, 4, 1);
+            r('k', 210, 15, 4, 1);
+            // A plant that has seen better days
+            r('k', 246, 14, 9, 6);
+            r('pink', 247, 15, 7, 4);
+            r('mint2', 250, 6, 1, 8);
+            r('mint2', 246, 7, 4, 2);
+            r('mint2', 251, 9, 5, 2);
+            r('mint', 246, 7, 2, 1);
+          },
+        ],
+      };
+
+      function paint(state) {
+        for (const el of document.querySelectorAll('canvas')) {
+          const { text, color, sprite, scale } = el.dataset;
+          const ctx = el.getContext('2d');
+          if (text) {
+            const cols = [...text].flatMap((ch) => [...glyph(ch), 0]);
+            cols.pop();
+            el.width = cols.length;
+            el.height = 8;
+            ctx.fillStyle = C[color] || color;
+            cols.forEach((bits, x) => {
+              for (let y = 0; y < 8; y++) if (bits & (1 << y)) ctx.fillRect(x, y, 1, 1);
+            });
+          } else {
+            const [w, h, draw] = SPRITES[sprite];
+            el.width = w;
+            el.height = h;
+            draw((c, x, y, rw = 1, rh = 1) => {
+              if (!c) return ctx.clearRect(x, y, rw, rh);
+              ctx.fillStyle = C[c] || c;
+              ctx.fillRect(x, y, rw, rh);
+            }, state);
+          }
+          el.style.width = `${el.width * scale}px`;
+          el.style.height = `${el.height * scale}px`;
+        }
+      }
+
+      const EN = `<h2>Chapter 3. Lost property</h2><p>Mr. Halim had run the lost property office for nineteen years. In that time, nobody had lost anything interesting.</p><p>On Tuesday, someone handed in a door.</p><p>He wrote it down: door, one, green. Then he looked in the drawer for a label large enough.</p><p>"Did you see who left it?" he asked.</p><p>"No," said the woman. "It was closed."</p>`;
+      const ID = `<h2>Bab 3. Barang hilang</h2><p>Pak Halim telah mengurus kantor barang hilang selama sembilan belas tahun. Selama itu, tidak ada yang pernah kehilangan sesuatu yang menarik.</p><p class="on">Pada hari Selasa, seseorang menyerahkan sebuah pintu.</p><p>Ia mencatatnya: pintu, satu, hijau. Lalu ia mencari label yang cukup besar di dalam laci.</p><p>"Apakah Anda melihat siapa yang meninggalkannya?" tanyanya.</p><p>"Tidak," kata perempuan itu. "Pintunya tertutup."</p>`;
+      const doc = (html, st) =>
+        `<div class="doc grow">${st === 'done' ? html.replace(' class="on"', '') : html}</div>`;
+      const b = (label, cls = '', attrs = '') =>
+        `<button class="btn ${cls}" ${attrs}>${t(label)}</button>`;
+      const exp = (cls) => b('Export', cls, 'data-export');
+      const view = () => b('Preview', '', 'aria-pressed="true"') + b('Code');
+      const names = (st) =>
+        st === 'none' ? ['Original', 'Translation'] : ['lost-property.pdf', 'barang-hilang.html'];
+      const count = { none: '', edit: '3 changes not exported', done: 'Exported' };
+
+      const CONCEPTS = [
+        [
+          'Pocket Dictionary',
+          (st) => {
+            const [a, z] = names(st);
+            const side = (name, note, right, body, keys) =>
+              `<div class="half"><div class="lcd row"><div class="grow">${t(name, 'lcdk')}<div style="height:4px"></div>${t(note, 'lcdk')}</div>${right}</div>
+            <div class="grow frame" style="background:var(--paper)">${body}</div><div class="row keys">${keys}</div></div>`;
+            const none = (what, line) =>
+              `<div class="empty">${s('dict', 4)}<p>${line}</p>${b('Import ' + what, 'pk')}</div>`;
+            return `<div class="fill dict">${side(
+              a,
+              st === 'none' ? 'No book inside' : 'Read only',
+              '',
+              st === 'none'
+                ? none('original', 'PDF, Word, HTML or text. It will only be looked at.')
+                : doc(EN, st),
+              b('Import', 'lv') + b('Backlight'),
+            )}
+            <div class="hinge"><i></i><i></i></div>
+            ${side(
+              z,
+              st === 'none' ? 'Ready when you are' : count[st],
+              s('lcdface'),
+              st === 'none'
+                ? none('translation', 'HTML or text. This is the one you fix.')
+                : doc(ID, st),
+              st === 'none' ? b('Import', 'lv') : view() + b('Import', 'lv') + exp('pk'),
+            )}</div>`;
+          },
+        ],
+        [
+          'Save Room',
+          (st) => {
+            const [a, z] = names(st);
+            const say = {
+              none: ['The memory card has nothing to say.', 'Import two documents to begin.'],
+              edit: ['3 changes are in this browser only.', 'The memory card is looking at you.'],
+              done: ['Your translation was exported.', 'The memory card is resting its eyes.'],
+            }[st];
+            const pane = (name, tools, body) =>
+              `<div class="rpg"><div class="row"><div class="grow">${t(name, 'cream')}</div>${tools}</div>${body}</div>`;
+            const none = (what, line) =>
+              `<div class="empty grow" style="color:var(--cream)"><p>${line}</p>${b('Import ' + what, 'mt')}</div>`;
+            return `<div class="fill room">${s('room')}<div class="panes grow">
+            ${pane(a, st === 'none' ? '' : b('Import', 'lv'), st === 'none' ? none('original', 'An empty shelf. A PDF, Word, HTML or text file would fit.') : doc(EN, st))}
+            ${pane(z, st === 'none' ? '' : view() + b('Import', 'lv'), st === 'none' ? none('translation', 'An empty desk. Put your HTML or text file here.') : doc(ID, st))}
+            </div><div class="talk row">${s('card', 3)}<div class="grow">${t(say[0], 'cream')}<div style="height:10px"></div>${t(say[1], 'lav')}</div>${b('Lamp')}${st === 'none' ? '' : exp('pk')}</div></div>`;
+          },
+        ],
+        [
+          'Original and Copy',
+          (st) => {
+            const [a, z] = names(st);
+            const note = {
+              none: 'Not a copy of anything yet',
+              edit: '3 changes not exported',
+              done: 'Exported. Standing up straight.',
+            }[st];
+            const book = (sprite, name, sub, tools, c, body, off) =>
+              `<div class="bk ${off ? 'off' : ''}"><div class="row">${s(sprite)}<div class="grow name">${t(name)}<div style="height:8px"></div>${t(sub, 'blue2')}</div>${tools}</div>
+            <div class="cover" style="--c:var(--${c});--c2:var(--${c}2)">${body}</div></div>`;
+            const none = (what, line) =>
+              `<div class="empty" style="background:var(--paper)"><p>${line}</p>${b('Import ' + what, what === 'original' ? 'lv' : 'pk')}</div>`;
+            return `<div class="fill books">
+            ${book('original', a, 'The original', b('Lights') + b('Import', 'lv'), 'blue', st === 'none' ? none('original', 'PDF, Word, HTML or text. It has never made a mistake, apparently.') : doc(EN, st))}
+            ${book('copy', z, note, st === 'none' ? '' : b('Code') + b('Import', 'lv') + exp('mt'), 'pink', st === 'none' ? none('translation', 'HTML or text. It is doing its best.') : doc(ID, st), st !== 'done')}</div>`;
+          },
+        ],
+        [
+          'Copy Shop',
+          (st) => {
+            const [a, z] = names(st);
+            const say = {
+              none: 'Tray empty. Open all night.',
+              edit: '3 changes waiting to print',
+              done: 'Printed. Please take your page.',
+            }[st];
+            const none = (what, line) =>
+              `<div class="empty">${what === 'original' ? '' : ''}<p>${line}</p>${b('Import ' + what, 'mt')}</div>`;
+            return `<div class="fill shop"><div class="machine"><div class="row">
+            <div class="grow">${t(a)}<div style="height:8px"></div>${t('Original, face down', 'blue2')}</div>${st === 'none' ? '' : b('Import', 'lv')}
+            <div style="padding:0 26px">${s('eyes')}</div>
+            <div class="lcd row frame grow" style="flex:1.3"><div>${t(z, 'lcdk')}<div style="height:4px"></div>${t(say, 'lcdk')}</div></div>
+            ${st === 'none' ? '' : b('Code') + b('Import', 'lv') + exp('mt')}</div>
+            <div class="slots"><i></i><i></i></div></div>
+            <div class="sheets grow">${
+              st === 'none'
+                ? `<div class="sheet">${none('original', 'PDF, Word, HTML or text goes in here.')}</div><div class="sheet"><div class="empty">${s('copier')}<p>HTML or text goes in here. The machine will watch.</p>${b('Import translation', 'mt')}</div></div>`
+                : `<div class="sheet">${doc(EN, st)}</div><div class="sheet">${doc(ID, st)}</div>`
+            }</div></div>`;
+          },
+        ],
+      ];
+      CONCEPTS.unshift([
+        'Save Room, calmer',
+        (st) => {
+          const [a, z] = names(st);
+          const ink = lamp ? 'k' : 'cream';
+          const flat = (label) =>
+            `<button class="flat">${t(label, lamp ? '#54488a' : 'lav')}</button>`;
+          const pane = (name, tools, body) =>
+            `<div class="pane"><div class="row"><div class="grow">${t(name, ink)}</div>${tools}</div>
+          <div class="page frame grow">${body}</div></div>`;
+          const none = (what, line) =>
+            `<div class="empty"><p>${line}</p>${b('Import ' + what, 'pk')}</div>`;
+          const say = {
+            none: 'Nothing to save yet.',
+            edit: '3 changes not exported',
+            done: 'Exported.',
+          }[st];
+          return `<div class="fill calm ${lamp ? 'lit' : ''}"><div class="panes grow">
+          ${pane(a, st === 'none' ? '' : flat('Import'), st === 'none' ? none('original', 'PDF, Word, HTML or text. Only for reading.') : doc(EN, st))}
+          ${pane(z, st === 'none' ? '' : flat('Code') + flat('Import'), st === 'none' ? none('translation', 'HTML or text. This is the one you fix.') : doc(ID, st))}
+          </div><div class="shelf row">${s('card', 2)}<div class="grow say">${t(say, ink)}</div>
+          <button class="flat" data-lamp aria-label="Lamp: switch theme" style="min-height:0">${s('lamp', 3)}</button>
+          ${st === 'none' ? '' : exp('pk')}</div></div>`;
+        },
+      ]);
+      const STATES = [
+        ['none', 'Empty'],
+        ['edit', 'Editing'],
+        ['done', 'Exported'],
+      ];
+
+      let concept = 0;
+      let lamp = false;
+      let state = 'edit';
+      function show() {
+        document.querySelector('#concepts').innerHTML = CONCEPTS.map(
+          ([name], i) =>
+            `<button data-concept="${i}" aria-pressed="${i === concept}">${name}</button>`,
+        ).join('');
+        document.querySelector('#states').innerHTML = STATES.map(
+          ([id, name]) =>
+            `<button data-state="${id}" aria-pressed="${id === state}">${name}</button>`,
+        ).join('');
+        document.querySelector('#stage').innerHTML = CONCEPTS[concept][1](state);
+        paint(state);
+      }
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.dataset.concept) concept = Number(button.dataset.concept);
+        else if (button.dataset.state) state = button.dataset.state;
+        else if ('lamp' in button.dataset) lamp = !lamp;
+        else if ('export' in button.dataset) state = 'done';
+        else if (button.querySelector('[data-text^="Import "]')) state = 'edit';
+        else return;
+        show();
+      });
+      show();
+    </script>
+  </body>
+</html>

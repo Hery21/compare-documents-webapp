@@ -22,6 +22,12 @@ The UI redesign is committed locally and not pushed: the owner reviews it first.
 sample design from another session is in `docs/design-prompt.md`; compare that sample with the
 current UI and adopt what is better.
 
+## Design in progress
+
+The owner's style is Soft Pixel Nostalgia. From four concepts in `docs/mockups/concepts.html` they
+liked **Save Room** but found it too crowded. "Save Room, calmer" is the revision awaiting approval;
+the app itself still has the earlier Y2K look.
+
 ## Decisions
 
 - Must run on an iPad 3 (32-bit, iOS 9.3.6) and on modern machines: two builds from one source.
