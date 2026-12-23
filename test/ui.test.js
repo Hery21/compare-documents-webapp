@@ -13,19 +13,21 @@ test('does not report pictures that load by themselves', () => {
 });
 
 test('says whether there is something left to export', () => {
+  assert.deepEqual(describeSave(null, true), { text: 'Nothing to save yet.', mood: 'none' });
   assert.deepEqual(describeSave({ dirty: false }, true), {
     text: 'Nothing new to export',
-    warn: false,
+    mood: 'done',
   });
   assert.deepEqual(describeSave({ dirty: true }, true), {
     text: 'Changes not exported',
-    warn: true,
+    mood: 'edit',
   });
 });
 
 test('failed autosave outranks everything else', () => {
   assert.deepEqual(describeSave({ dirty: false }, false), {
     text: 'Autosave failed, export now',
+    mood: 'edit',
     warn: true,
   });
 });
