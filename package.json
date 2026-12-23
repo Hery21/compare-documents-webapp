@@ -1,0 +1,32 @@
+{
+  "name": "compare-document",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "codemirror": "^6.0.2",
+    "htmlhint": "^1.9.2",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.4",
+    "parse5": "^8.1.1",
+    "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "vite": "^8.4.5"
+  }
+}

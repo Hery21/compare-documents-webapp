@@ -1,0 +1,9 @@
+node_modules/
+dist/
+
+# Personal documents: never commit (the repo may be published).
+/*.docx
+/*.pdf
+/*.html
+!/index.html
+/images/
