@@ -11,6 +11,6 @@ export function missingImages(paths, picked) {
 export function describeSave({ dirty }, stored) {
   if (!stored) return { text: 'Autosave failed, export now', warn: true };
   return dirty
-    ? { text: 'Translation, changes not exported', warn: true }
-    : { text: 'Translation, no changes to export', warn: false };
+    ? { text: 'Changes not exported', warn: true }
+    : { text: 'Nothing new to export', warn: false };
 }

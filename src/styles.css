@@ -1,3 +1,15 @@
+/* A proofreading desk: grey surface, white paper, blue for actions, red only for unsaved work. */
+:root {
+  --ink: #1c2430;
+  --soft-ink: #56606e;
+  --desk: #e4e7eb;
+  --bar: #f7f8fa;
+  --rule: #c9ced6;
+  --pen: #1f4fbf;
+  --pen-tint: #e3eafb;
+  --correction: #a81e26;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -11,59 +23,68 @@ body {
   height: 100dvh;
   display: flex;
   flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   font:
-    15px system-ui,
+    15px/1.4 system-ui,
     sans-serif;
+  color: var(--ink);
+  background: var(--bar);
 }
 
-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #ccc;
+h1,
+h2,
+p {
+  margin: 0;
 }
 
-button,
-.button {
+button {
   min-height: 44px;
-  padding: 0 0.9rem;
-  display: inline-flex;
-  align-items: center;
+  padding: 0 0.85rem;
   font: inherit;
-  color: #222;
-  background: #fff;
-  border: 1px solid #bbb;
-  border-radius: 6px;
+  font-weight: 500;
+  color: var(--pen);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
-button[aria-pressed='true'] {
-  background: #dce8ff;
-  border-color: #4a78d0;
+button:hover {
+  background: var(--pen-tint);
 }
 
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
+button:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 1px;
 }
 
-/* Visually hidden but still focusable, unlike display: none. */
-.button input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+button.primary {
+  color: #fff;
+  background: var(--pen);
 }
 
-.button:focus-within {
-  outline: 2px solid #4a78d0;
+button.primary:hover {
+  background: #183f99;
 }
 
-.group {
+.segmented {
   display: inline-flex;
-  gap: 2px;
+  padding: 3px;
+  gap: 3px;
+  background: var(--desk);
+  border-radius: 10px;
+}
+
+.segmented button {
+  min-height: 38px;
+  color: var(--soft-ink);
+}
+
+.segmented button[aria-pressed='true'] {
+  color: var(--ink);
+  background: #fff;
 }
 
 main {
@@ -76,45 +97,151 @@ main {
 section {
   min-width: 0;
   min-height: 0;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
 }
 
 #source {
-  border-right: 1px solid #ccc;
+  border-right: 1px solid var(--rule);
+}
+
+header,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* When the file name would be squeezed, the controls drop to their own row instead. */
+header {
+  min-height: 61px;
+  flex-wrap: wrap;
+}
+
+.title {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.notice p {
+  flex: 1;
+  min-width: 0;
+}
+
+h1 {
+  font-size: 1rem;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.title p {
+  font-size: 0.8125rem;
+  color: var(--soft-ink);
+}
+
+.title p.warn {
+  color: var(--correction);
+  font-weight: 600;
+}
+
+.notice {
+  background: #fdf0d5;
+}
+
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--desk);
+  -webkit-overflow-scrolling: touch;
 }
 
 iframe,
 #code,
 .cm-editor {
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;
 }
 
-iframe {
+iframe,
+.cm-editor {
+  background: #fff;
+}
+
+/* 16px stops iPad Safari zooming the page when the editor takes focus. */
+.cm-content {
+  font-size: 16px;
+}
+
+#source-view canvas {
   display: block;
+  width: calc(100% - 1.5rem);
+  margin: 0.75rem auto;
+  background: #fff;
 }
 
-#source canvas {
-  display: block;
-  width: 100%;
-  margin-bottom: 8px;
+.empty {
+  max-width: 22rem;
+  margin: 18vh auto 0;
+  padding: 0 1.25rem;
+  text-align: center;
 }
 
-.hint {
-  padding: 1rem;
-  color: #666;
+.empty h2 {
+  font:
+    600 1.375rem/1.3 'Iowan Old Style',
+    Palatino,
+    Georgia,
+    serif;
 }
 
-.tabs {
+.empty p {
+  margin: 0.5rem 0 1.25rem;
+  color: var(--soft-ink);
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 1rem;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 8px;
+}
+
+#toast.error {
+  background: var(--correction);
+}
+
+.pane-switch {
   display: none;
 }
 
-/* Portrait iPad and phones: one pane at a time. */
+/* Portrait iPad and phones: one side at a time. */
 @media (max-width: 899px) {
   main {
     grid-template-columns: 1fr;
+  }
+
+  #source {
+    border-right: 0;
   }
 
   main[data-pane='target'] #source,
@@ -122,7 +249,12 @@ iframe {
     display: none;
   }
 
-  .tabs {
-    display: inline-flex;
+  .pane-switch {
+    display: flex;
+    margin: 0.5rem 0.5rem 0;
+  }
+
+  .pane-switch button {
+    flex: 1;
   }
 }

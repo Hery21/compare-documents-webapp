@@ -1,5 +1,5 @@
 const PAGE_STYLE =
-  '<style>body{font:17px/1.6 Georgia,serif;margin:1.5rem;color:#222}img{max-width:100%}pre{white-space:pre-wrap}</style>';
+  "<meta name='viewport' content='width=device-width'><style>body{font:18px/1.65 'Iowan Old Style',Palatino,Georgia,serif;max-width:38rem;margin:0 auto;padding:2rem 1.5rem;color:#1c2430}img{max-width:100%;height:auto}pre{white-space:pre-wrap;font:inherit}</style>";
 
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 

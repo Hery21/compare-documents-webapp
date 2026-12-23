@@ -1,8 +1,12 @@
 import { createEditModel } from '../core/editModel.js';
 import { baseName } from '../core/previewHtml.js';
+import { missingImages } from '../core/ui.js';
 import { showInFrame } from './frame.js';
 
 const ORIGINAL_SRC = 'data-original-src';
+// Added to the preview only, never to the document: shows what is being edited.
+const EDIT_STYLE =
+  '[data-edit]:hover{outline:1px dashed #8aa3df}[data-edit]:focus{outline:2px solid #1f4fbf;outline-offset:2px}';
 
 /** Swaps relative image paths for files the user picked, matched by file name. */
 function showImages(doc, images) {
@@ -23,11 +27,18 @@ function sourceHtmlOf(block) {
   return copy.innerHTML;
 }
 
-/** Renders the translation with its text editable in place. */
+/**
+ * Renders the translation with its text editable in place.
+ * Resolves with the names of pictures that still need to be picked.
+ */
 export async function showEditablePreview(frame, html, images, onChange) {
   const model = createEditModel(html);
   const doc = await showInFrame(frame, model.annotated());
+  const paths = [...doc.querySelectorAll('img[src]')].map((img) => img.getAttribute('src'));
   showImages(doc, images);
+  const style = doc.createElement('style');
+  style.textContent = EDIT_STYLE;
+  doc.head.append(style);
 
   for (const block of doc.querySelectorAll('[data-edit]')) {
     // plaintext-only keeps the browser from injecting its own markup while typing or pasting.
@@ -53,4 +64,5 @@ export async function showEditablePreview(frame, html, images, onChange) {
       doc.getElementById(href.slice(1))?.scrollIntoView();
     }
   });
+  return missingImages(paths, images);
 }
