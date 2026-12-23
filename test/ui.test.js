@@ -14,11 +14,11 @@ test('does not report pictures that load by themselves', () => {
 
 test('says whether there is something left to export', () => {
   assert.deepEqual(describeSave({ dirty: false }, true), {
-    text: 'Translation, no changes to export',
+    text: 'Nothing new to export',
     warn: false,
   });
   assert.deepEqual(describeSave({ dirty: true }, true), {
-    text: 'Translation, changes not exported',
+    text: 'Changes not exported',
     warn: true,
   });
 });
