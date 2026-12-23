@@ -336,6 +336,90 @@
         cursor: pointer;
       }
 
+      /* Save Room, lived in: detail on the shelf and page frames, none near the text. */
+      .lived {
+        --stripe: #4c4072;
+        background: repeating-linear-gradient(90deg, var(--wall) 0 24px, var(--stripe) 24px 48px);
+      }
+      .lived.lit {
+        --stripe: #cfc4ea;
+      }
+      .lived .panes {
+        gap: 24px;
+        padding: 14px 24px 10px;
+      }
+      .lived .pane > .row {
+        min-height: 44px;
+        align-items: flex-end;
+      }
+      .lived .tab {
+        margin: 0 0 0 16px;
+        padding: 10px 14px 8px;
+        color: var(--k);
+        background: var(--tab);
+        box-shadow:
+          inset 0 4px 0 var(--tab-hi),
+          0 -4px 0 var(--edge),
+          -4px 0 0 var(--edge),
+          4px 0 0 var(--edge);
+      }
+      .lived .page {
+        position: relative;
+        padding: 8px;
+        background: var(--tab);
+        box-shadow:
+          inset 0 4px 0 var(--tab-hi),
+          inset 0 -4px 0 var(--tab-lo),
+          inset -4px 0 0 var(--tab-lo),
+          0 -4px 0 var(--edge),
+          0 4px 0 var(--edge),
+          -4px 0 0 var(--edge),
+          4px 0 0 var(--edge);
+      }
+      .lived .page > * {
+        background: var(--paper);
+      }
+      .lived .tools {
+        margin-left: auto;
+      }
+      .lived .shelf {
+        height: 120px;
+        padding: 0 28px;
+        border-bottom: 0;
+        /* Lip, front edge with stepped shading, underside. */
+        box-shadow:
+          inset 0 -4px 0 var(--edge),
+          inset 0 -8px 0 var(--shelf-lo),
+          inset 0 -16px 0 var(--shelf),
+          inset 0 -20px 0 var(--edge);
+        --shelf-lo: #5e4a70;
+      }
+      .lived.lit .shelf {
+        --shelf-lo: #8c7dbb;
+      }
+      .lived .shelf > * {
+        margin-bottom: 20px;
+      }
+      .lived .shelf .say {
+        margin-bottom: 48px;
+      }
+      .lived .shelf .btn {
+        margin-bottom: 20px;
+      }
+      .things {
+        position: relative;
+      }
+      .things button {
+        position: absolute;
+        right: 80px;
+        bottom: 0;
+        width: 80px;
+        height: 84px;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+
       /* 3. The Original and the Copy */
       .books {
         flex-direction: row;
@@ -627,6 +711,115 @@
             r('k', 9 + dx, 4 - h, 3, h);
           },
         ],
+        // Shelf objects, all at the same pixel size as the page frames.
+        smallcard: [
+          19,
+          20,
+          (r, st) => {
+            box(r, 0, 0, 19, 20, 'blue', 'lav', 'blue2');
+            r(null, 16, 0, 3, 2);
+            r('k', 15, 0, 1, 2);
+            r('k', 15, 2, 4, 1);
+            for (let i = 0; i < 3; i++) r('cream2', 3 + i * 4, 2, 2, 2);
+            r('k', 2, 5, 14, 10);
+            r('cream', 3, 6, 12, 8);
+            face(r, 4, 7, st);
+            for (let i = 0; i < 4; i++)
+              r(
+                st === 'done' ? 'mint' : st === 'edit' && i < 3 ? 'pink' : 'k',
+                3 + i * 3,
+                16,
+                2,
+                2,
+              );
+          },
+        ],
+        things: [
+          112,
+          25,
+          (r) => {
+            if (!lamp)
+              for (let y = 0; y < 25; y++)
+                for (let x = 40; x < 112; x++) {
+                  const d = Math.hypot((x + 0.5 - 82) / 1.7, y - 11.5);
+                  if (d < 8) r('#75648a', x, y);
+                  else if (d < 10.5 && (x + y) % 2 === 0) r('#75648a', x, y);
+                  else if (d < 12.5 && x % 2 === 0 && y % 2 === 0) r('#66567e', x, y);
+                }
+            // A plant that has seen better days
+            r('k', 5, 17, 11, 8);
+            r('k', 4, 16, 13, 3);
+            r('pink', 5, 17, 11, 1);
+            r('pink', 6, 19, 9, 5);
+            r('pink2', 13, 19, 2, 5);
+            r('mint2', 10, 7, 1, 9);
+            r('mint2', 5, 8, 5, 2);
+            r('mint', 5, 8, 3, 1);
+            r('mint2', 4, 10, 2, 3);
+            r('mint2', 11, 10, 5, 2);
+            r('mint', 13, 10, 3, 1);
+            r('mint2', 15, 12, 2, 3);
+            // Radio, on, playing nothing
+            r('k', 48, 5, 1, 8);
+            r('k', 47, 4, 3, 2);
+            box(r, 26, 12, 26, 13, 'cream', 'paper', 'cream2');
+            r('k', 28, 15, 8, 8);
+            r('lav2', 29, 16, 6, 6);
+            r('k', 30, 17, 1, 1);
+            r('k', 32, 17, 1, 1);
+            r('k', 31, 19, 1, 1);
+            r('k', 33, 19, 1, 1);
+            r('k', 38, 15, 11, 4);
+            r('lcd', 39, 16, 9, 2);
+            r('pink2', 45, 16, 1, 2);
+            r('pink', 39, 21, 2, 2);
+            r('blue', 43, 21, 2, 2);
+            r('mint2', 47, 21, 2, 2);
+            // Lamp
+            r('k', 77, 5, 10, 2);
+            r('k', 75, 7, 14, 3);
+            r('k', 73, 10, 18, 5);
+            const shade = lamp ? 'lav2' : 'cream';
+            r(shade, 78, 6, 8, 1);
+            r(shade, 76, 7, 12, 3);
+            r(shade, 74, 10, 16, 4);
+            r(lamp ? 'blue2' : 'cream2', 74, 13, 16, 1);
+            r(lamp ? 'lav' : 'paper', 77, 7, 3, 3);
+            r('k', 81, 15, 2, 8);
+            r('k', 77, 23, 10, 2);
+            r('pink2', 78, 23, 8, 1);
+          },
+        ],
+        drawer: [
+          44,
+          24,
+          (r) => {
+            box(r, 5, 0, 34, 14, 'lav2', 'lav', 'blue2');
+            r('k', 8, 4, 28, 9);
+            r('#54488a', 9, 5, 26, 8);
+            box(r, 1, 11, 42, 13, 'mint', 'paper', 'mint2');
+            r('k', 17, 16, 10, 3);
+            r('cream', 18, 16, 8, 2);
+          },
+        ],
+        typewriter: [
+          44,
+          30,
+          (r, st) => {
+            r('k', 11, 0, 22, 12);
+            r('cream', 12, 1, 20, 11);
+            r('cream2', 30, 1, 2, 11);
+            r('k', 3, 9, 38, 5);
+            r('blue2', 4, 10, 36, 3);
+            r('k', 1, 8, 3, 7);
+            r('k', 40, 8, 3, 7);
+            box(r, 5, 13, 34, 9, 'pink', 'paper', 'pink2');
+            face(r, 17, 14, st);
+            box(r, 2, 21, 40, 9, 'pink2', 'pink', 'blue2');
+            for (let y = 0; y < 2; y++)
+              for (let x = 0; x < 8; x++) r('cream', 6 + x * 4 + y, 23 + y * 3, 2, 2);
+          },
+        ],
         room: [
           300,
           24,
@@ -845,6 +1038,33 @@
           </div><div class="shelf row">${s('card', 2)}<div class="grow say">${t(say, ink)}</div>
           <button class="flat" data-lamp aria-label="Lamp: switch theme" style="min-height:0">${s('lamp', 3)}</button>
           ${st === 'none' ? '' : exp('pk')}</div></div>`;
+        },
+      ]);
+      CONCEPTS.unshift([
+        'Save Room, lived in',
+        (st) => {
+          const [a, z] = names(st);
+          const ink = lamp ? 'k' : 'cream';
+          const flat = (label) =>
+            `<button class="flat">${t(label, lamp ? '#54488a' : 'lav')}</button>`;
+          const pane = (name, tint, tools, body) =>
+            `<div class="pane" style="${tint}"><div class="row"><div class="tab">${t(name)}</div><div class="tools">${tools}</div></div>
+          <div class="page grow" style="margin:4px">${body}</div></div>`;
+          const none = (sprite, what, line) =>
+            `<div class="empty">${s(sprite)}<p>${line}</p>${b('Import ' + what, 'pk')}</div>`;
+          const say = {
+            none: 'Nothing to save yet.',
+            edit: '3 changes not exported',
+            done: 'Exported.',
+          }[st];
+          const blue = '--tab:var(--blue);--tab-hi:var(--lav);--tab-lo:var(--blue2)';
+          const mint = '--tab:var(--mint);--tab-hi:var(--paper);--tab-lo:var(--mint2)';
+          return `<div class="fill calm lived ${lamp ? 'lit' : ''}"><div class="panes grow">
+          ${pane(a, blue, st === 'none' ? '' : flat('Import'), st === 'none' ? none('drawer', 'original', 'An empty drawer. A PDF, Word, HTML or text file would fit.') : doc(EN, st))}
+          ${pane(z, mint, st === 'none' ? '' : flat('Code') + flat('Import'), st === 'none' ? none('typewriter', 'translation', 'A blank page. It takes HTML or text.') : doc(ID, st))}
+          </div><div class="shelf row">${s('smallcard')}<div class="grow say">${t(say, ink)}</div>
+          <div class="things">${s('things')}<button data-lamp aria-label="Lamp: switch theme"></button></div>
+          <div style="${st === 'none' ? 'visibility:hidden' : ''}">${exp('pk')}</div></div></div>`;
         },
       ]);
       const STATES = [

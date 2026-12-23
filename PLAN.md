@@ -25,8 +25,9 @@ current UI and adopt what is better.
 ## Design in progress
 
 The owner's style is Soft Pixel Nostalgia. From four concepts in `docs/mockups/concepts.html` they
-liked **Save Room** but found it too crowded. "Save Room, calmer" is the revision awaiting approval;
-the app itself still has the earlier Y2K look.
+liked **Save Room** but found it too crowded, then found "Save Room, calmer" too simple. "Save Room,
+lived in" is the middle version awaiting approval: detail on the shelf and page frames, none near the
+text. The code view, missing pictures notice and portrait layout are not drawn yet. The app itself still has the earlier Y2K look.
 
 ## Decisions
 
