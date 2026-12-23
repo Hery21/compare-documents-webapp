@@ -14,8 +14,9 @@ Review a translation next to its source and fix the translation, on a laptop or 
 Live at https://hery21.github.io/compare-documents-webapp/ since 2026-12-23. Every push to `main`
 tests, builds and publishes it, so ask the owner before pushing.
 
-1. Owner reported that tapping Import in Safari shows a warning once, then does nothing (iPad model and
-   warning text not known). Fix committed, not confirmed: push it, then have the owner try it.
+1. The live page opens on the owner's iPad 3 (iOS 9.3.6) and the file picker now opens, Google Drive
+   included. The "helper application" error came from the iPad itself. Not yet confirmed there: a
+   whole import, editing, and copying the full translation out with Export.
 2. Work through the real iPad checks under "Get it onto the iPad".
 
 ## Decisions
@@ -93,8 +94,7 @@ tests, builds and publishes it, so ask the owner before pushing.
 - `npm run build` takes about 80 seconds, nearly all of it transpiling for iOS 9. Use `npm run dev`
   for quick checks of the modern version.
 
-- **iPad 3 and GitHub Pages:** the site's certificate chains to ISRG Root X1, which iOS 9 does not
-  trust. Options: install that root certificate on the iPad (owner's decision), or another host.
+- **iPad 3 and GitHub Pages:** the certificate problem expected on iOS 9 did not stop the owner.
 - **Nothing is verified on a real iOS 9 device.** The old build was run in a current browser with
   newer features removed. Unknown: whether its file picker offers `.html`, `.pdf` or `.docx`.
 - iOS 9 cannot save files; Export offers the text for copying. A whole book may be awkward to copy.
