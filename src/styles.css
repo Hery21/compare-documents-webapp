@@ -530,8 +530,13 @@ footer canvas {
   padding: 0;
 }
 
-#export-button {
+#export-button,
+footer .folder-button {
   margin-bottom: 20px;
+}
+
+footer .folder-button {
+  margin-right: 12px;
 }
 
 .sheet {
@@ -561,6 +566,72 @@ footer canvas {
   -webkit-flex: 1;
   flex: 1;
   margin: 12px 0;
+}
+
+#folder {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#connect {
+  max-width: 28rem;
+}
+
+#connect label {
+  display: block;
+  margin: 12px 0 4px;
+}
+
+/* 16px stops iPad Safari zooming the page when a field takes focus. */
+#connect input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-bottom: 12px;
+  padding: 0 10px;
+  font:
+    16px Menlo,
+    Consolas,
+    monospace;
+  color: var(--code-ink);
+  background: var(--surface);
+  border: 4px solid var(--edge);
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#folder-state {
+  margin: 8px 0;
+}
+
+#files {
+  -webkit-flex: 1 0 auto;
+  flex: 1 0 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#files li {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 4px solid var(--stripe);
+}
+
+#files span:first-child {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+#files button {
+  margin-left: 12px;
 }
 
 /* The real file picker lies over the button. Not opacity: 0, which VoiceOver would skip. */
@@ -643,6 +714,14 @@ footer canvas {
 
   .pane-switch button {
     margin-right: 16px;
+  }
+
+  .pane-switch .folder-button {
+    margin: 0 0 0 auto;
+  }
+
+  footer .folder-button {
+    display: none;
   }
 
   .pane-switch button[aria-pressed='true'] {

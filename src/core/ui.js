@@ -9,10 +9,11 @@ export function missingImages(paths, picked) {
 }
 
 /** The status line, and the mood of the memory card beside it. */
-export function describeSave(draft, stored) {
+export function describeSave(draft, stored, inFolder = false) {
+  const [verb, done] = inFolder ? ['save', 'saved'] : ['export', 'exported'];
   if (!draft) return { text: 'Nothing to save yet.', mood: 'none' };
-  if (!stored) return { text: 'Autosave failed, export now', mood: 'edit', warn: true };
+  if (!stored) return { text: `Autosave failed, ${verb} now`, mood: 'edit', warn: true };
   return draft.dirty
-    ? { text: 'Changes not exported', mood: 'edit' }
-    : { text: 'Nothing new to export', mood: 'done' };
+    ? { text: `Changes not ${done}`, mood: 'edit' }
+    : { text: `Nothing new to ${verb}`, mood: 'done' };
 }

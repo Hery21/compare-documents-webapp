@@ -18,6 +18,7 @@
     <nav class="pane-switch" aria-label="Show">
       <button type="button" data-pane="source" data-letters="Original"></button>
       <button type="button" data-pane="target" data-letters="Translation"></button>
+      <button type="button" class="folder-button" data-letters="Folder"></button>
     </nav>
 
     <main data-pane="target">
@@ -117,6 +118,7 @@
       <canvas data-sprite="plant"></canvas>
       <canvas data-sprite="radio"></canvas>
       <button type="button" id="lamp"><canvas data-sprite="lamp"></canvas></button>
+      <button type="button" class="folder-button" data-letters="Folder"></button>
       <button
         id="export-button"
         type="button"
@@ -133,6 +135,36 @@
       <div class="tools">
         <button type="button" id="copy-cancel" data-letters="Cancel"></button>
         <button type="button" id="copy-done" class="primary" data-letters="I copied it"></button>
+      </div>
+    </div>
+
+    <div id="folder" class="sheet" role="dialog" aria-labelledby="folder-title" hidden>
+      <h2 id="folder-title">Folder</h2>
+      <form id="connect" hidden>
+        <p>
+          Open and save documents in a private GitHub repository. Every save is kept as a version.
+          The key is stored on this device only.
+        </p>
+        <label for="repo-name">Private repository</label>
+        <input
+          id="repo-name"
+          type="text"
+          placeholder="name/repository"
+          autocapitalize="off"
+          autocorrect="off"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <label for="repo-key">Access key</label>
+        <input id="repo-key" type="password" autocomplete="off" />
+        <button type="submit" class="primary" data-letters="Connect"></button>
+      </form>
+      <p id="folder-state" role="status"></p>
+      <ul id="files"></ul>
+      <div class="tools">
+        <button type="button" id="disconnect" data-letters="Disconnect" hidden></button>
+        <button type="button" id="export-copy" data-letters="Export a copy" hidden></button>
+        <button type="button" id="folder-close" data-letters="Close"></button>
       </div>
     </div>
 
