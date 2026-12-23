@@ -204,19 +204,26 @@ $('#lamp').addEventListener('click', () => {
 window.addEventListener('resize', paint);
 
 for (const button of $$('[data-opens]')) {
-  button.addEventListener('click', () => document.getElementById(button.dataset.opens).click());
+  button.addEventListener('click', () => {
+    const input = document.getElementById(button.dataset.opens);
+    // Cleared here, so the same file can be picked again, and not while a picked file is being read.
+    input.value = '';
+    input.click();
+  });
 }
 $('#source-input').addEventListener('change', async ({ target }) => {
   const [file] = target.files;
-  target.value = '';
   if (file) await openSource(file);
 });
 $('#target-input').addEventListener('change', async ({ target }) => {
   const files = [...target.files];
-  target.value = '';
   if (!files.length) return;
   showPane('target');
-  await openTranslation(files);
+  try {
+    await openTranslation(files);
+  } catch (error) {
+    toast(`Could not import ${files[0].name}: ${error.message}`, { error: true });
+  }
 });
 for (const button of $$('[data-pane][type]')) {
   button.addEventListener('click', () => showPane(button.dataset.pane));
