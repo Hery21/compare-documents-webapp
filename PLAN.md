@@ -14,12 +14,14 @@ Review a translation next to its source and fix the translation, on a laptop or 
 Live at https://hery21.github.io/compare-documents-webapp/ since 2026-12-23. Every push to `main`
 tests, builds and publishes it, so ask the owner before pushing.
 
-1. Owner reported that importing fails in Safari (iPad model and symptom not known). A likely fix is
-   committed; push it, then have the owner confirm on the iPad.
+1. Owner reported that tapping Import in Safari shows a warning once, then does nothing (iPad model and
+   warning text not known). Fix committed, not confirmed: push it, then have the owner try it.
 2. Work through the real iPad checks under "Get it onto the iPad".
 
 ## Decisions
 
+- A real file picker lies over each Import button. Do not open a hidden one by script: the owner's
+  Safari ignored it. An empty side shows one Import button; the one by the name appears after import.
 - File pickers have no `accept` filter: Safari ignores file endings but obeys types, so the old
   filter probably allowed only pictures. The app checks the kind itself after picking.
 - Version history (snapshots or GitHub commits) was proposed on 2026-12-23; the owner chose to skip it.
