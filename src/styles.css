@@ -1,16 +1,23 @@
-/* A proofreading desk: grey surface, white paper, blue for actions, red only for unsaved work. */
+/*
+ * Y2K diary look: mint and baby blue window bars, lilac accents, square hard-shadow buttons.
+ * The documents themselves stay plain white and quiet.
+ * Written for Safari 9 too: no grid, no flex gap, fallbacks ahead of dvh and env().
+ */
 :root {
-  --ink: #1c2430;
-  --soft-ink: #56606e;
-  --desk: #e4e7eb;
-  --bar: #f7f8fa;
-  --rule: #c9ced6;
-  --pen: #1f4fbf;
-  --pen-tint: #e3eafb;
-  --correction: #a81e26;
+  --ink: #25364a;
+  --soft-ink: #4c6070;
+  --line: #647f86;
+  --sky: #dcecf4;
+  --mint: #bce8d5;
+  --lilac: #e9e4fb;
+  --pink: #ffd9e8;
+  --butter: #fff1d6;
+  --teal: #215e5d;
+  --correction: #9c1c4b;
 }
 
 * {
+  -webkit-box-sizing: border-box;
   box-sizing: border-box;
 }
 
@@ -18,18 +25,28 @@
   display: none !important;
 }
 
+html {
+  height: 100%;
+}
+
 body {
   margin: 0;
+  height: 100%;
   height: 100dvh;
+  display: -webkit-flex;
   display: flex;
+  -webkit-flex-direction: column;
   flex-direction: column;
+  padding: 0;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   font:
-    15px/1.4 system-ui,
+    15px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
     sans-serif;
   color: var(--ink);
-  background: var(--bar);
+  background: var(--sky);
 }
 
 h1,
@@ -38,111 +55,132 @@ p {
   margin: 0;
 }
 
+h1,
+h2 {
+  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+}
+
 button {
   min-height: 44px;
   padding: 0 0.85rem;
   font: inherit;
-  font-weight: 500;
-  color: var(--pen);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 rgba(37, 54, 74, 0.35);
   cursor: pointer;
   touch-action: manipulation;
 }
 
-button:hover {
-  background: var(--pen-tint);
+button:active {
+  box-shadow: none;
+  -webkit-transform: translate(3px, 3px);
+  transform: translate(3px, 3px);
 }
 
-button:focus-visible {
-  outline: 3px solid var(--pen);
-  outline-offset: 1px;
+button:focus {
+  outline: 3px solid #145c96;
+  outline-offset: 2px;
 }
 
-button.primary {
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button.primary,
+.segmented button[aria-pressed='true'] {
   color: #fff;
-  background: var(--pen);
+  background: var(--ink);
 }
 
-button.primary:hover {
-  background: #183f99;
-}
-
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  gap: 3px;
-  background: var(--desk);
-  border-radius: 10px;
+.segmented,
+.actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
 }
 
 .segmented button {
-  min-height: 38px;
-  color: var(--soft-ink);
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.segmented button[aria-pressed='true'] {
-  color: var(--ink);
-  background: #fff;
+.segmented button + button {
+  border-left: 0;
+}
+
+.actions {
+  margin-left: auto;
+}
+
+.actions > * {
+  margin-left: 0.6rem;
 }
 
 main {
+  -webkit-flex: 1;
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: -webkit-flex;
+  display: flex;
 }
 
 section {
+  -webkit-flex: 1 1 0%;
+  flex: 1 1 0%;
   min-width: 0;
   min-height: 0;
+  display: -webkit-flex;
   display: flex;
+  -webkit-flex-direction: column;
   flex-direction: column;
 }
 
 #source {
-  border-right: 1px solid var(--rule);
+  border-right: 3px solid var(--line);
 }
 
 header,
 .notice {
+  display: -webkit-flex;
   display: flex;
+  -webkit-align-items: center;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.4rem 0.5rem 0.4rem 1rem;
-  border-bottom: 1px solid var(--rule);
+  padding: 0.45rem 0.75rem;
+  border-bottom: 2px solid var(--line);
 }
 
 /* When the file name would be squeezed, the controls drop to their own row instead. */
 header {
-  min-height: 61px;
+  min-height: 64px;
+  -webkit-flex-wrap: wrap;
   flex-wrap: wrap;
+  background: var(--sky);
+}
+
+#target header {
+  background: var(--mint);
 }
 
 .title {
+  -webkit-flex: 1 1 13rem;
   flex: 1 1 13rem;
   min-width: 0;
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-left: auto;
-}
-
-.notice p {
-  flex: 1;
-  min-width: 0;
-}
-
 h1 {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.0625rem;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+h1::before {
+  content: '\2726\00a0';
+  color: var(--teal);
 }
 
 .title p {
@@ -152,78 +190,161 @@ h1 {
 
 .title p.warn {
   color: var(--correction);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .notice {
-  background: #fdf0d5;
+  background: var(--butter);
 }
 
+.notice p {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+  margin-right: 0.6rem;
+}
+
+/* A faint pixel grid on the desk behind the documents. */
 .view {
+  -webkit-flex: 1;
   flex: 1;
   min-height: 0;
   overflow: auto;
-  background: var(--desk);
   -webkit-overflow-scrolling: touch;
+  background-color: var(--lilac);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.7) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
-iframe,
-#code,
-.cm-editor {
+/* width/min-width: older iOS Safari widens frames to fit their content without this. */
+iframe {
   display: block;
-  width: 100%;
+  width: 1px;
+  min-width: 100%;
   height: 100%;
   border: 0;
-}
-
-iframe,
-.cm-editor {
   background: #fff;
 }
 
+#code,
+.cm-editor {
+  height: 100%;
+  background: #fff;
+}
+
+#code {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.cm-editor {
+  width: 100%;
+}
+
 /* 16px stops iPad Safari zooming the page when the editor takes focus. */
-.cm-content {
-  font-size: 16px;
+.cm-content,
+.plain-code,
+.sheet textarea {
+  font:
+    16px/1.5 Menlo,
+    Consolas,
+    monospace;
+}
+
+.plain-code {
+  -webkit-flex: 1;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 0.75rem;
+  border: 0;
+  resize: none;
+}
+
+.problems {
+  max-height: 30%;
+  overflow: auto;
+  margin: 0;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  background: var(--pink);
+  border-top: 2px solid var(--line);
 }
 
 #source-view canvas {
   display: block;
-  width: calc(100% - 1.5rem);
+  width: 96%;
   margin: 0.75rem auto;
   background: #fff;
 }
 
+/* Empty sides look like a small diary window. */
 .empty {
-  max-width: 22rem;
-  margin: 18vh auto 0;
-  padding: 0 1.25rem;
+  max-width: 21rem;
+  margin: 14vh auto 0;
+  padding-bottom: 1.5rem;
   text-align: center;
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(37, 54, 74, 0.25);
 }
 
 .empty h2 {
-  font:
-    600 1.375rem/1.3 'Iowan Old Style',
-    Palatino,
-    Georgia,
-    serif;
+  padding: 0.6rem;
+  font-size: 1.1875rem;
+  background: var(--pink);
+  border-bottom: 2px solid var(--ink);
 }
 
 .empty p {
-  margin: 0.5rem 0 1.25rem;
+  margin: 1.25rem;
   color: var(--soft-ink);
+}
+
+.sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--sky);
+}
+
+.sheet textarea {
+  -webkit-flex: 1;
+  flex: 1;
+  margin: 0.75rem 0;
+}
+
+.offscreen {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
 }
 
 #toast {
   position: fixed;
-  left: 50%;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100% - 2rem);
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 3;
+  max-width: 28rem;
+  margin: 0 auto;
   padding: 0.6rem 1rem;
+  text-align: center;
   color: #fff;
   background: var(--ink);
-  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--mint);
 }
 
 #toast.error {
@@ -236,10 +357,6 @@ iframe,
 
 /* Portrait iPad and phones: one side at a time. */
 @media (max-width: 899px) {
-  main {
-    grid-template-columns: 1fr;
-  }
-
   #source {
     border-right: 0;
   }
@@ -250,11 +367,13 @@ iframe,
   }
 
   .pane-switch {
+    display: -webkit-flex;
     display: flex;
-    margin: 0.5rem 0.5rem 0;
+    margin: 0.5rem 0.75rem;
   }
 
   .pane-switch button {
+    -webkit-flex: 1;
     flex: 1;
   }
 }
