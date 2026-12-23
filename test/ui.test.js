@@ -31,3 +31,10 @@ test('failed autosave outranks everything else', () => {
     warn: true,
   });
 });
+
+test('talks about saving instead of exporting when the documents live in a repository', () => {
+  const text = (draft, stored) => describeSave(draft, stored, true).text;
+  assert.equal(text({ dirty: true }, true), 'Changes not saved');
+  assert.equal(text({ dirty: false }, true), 'Nothing new to save');
+  assert.equal(text({ dirty: true }, false), 'Autosave failed, save now');
+});
