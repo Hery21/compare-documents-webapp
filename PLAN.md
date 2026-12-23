@@ -14,11 +14,15 @@ Review a translation next to its source and fix the translation, on a laptop or 
 Live at https://hery21.github.io/compare-documents-webapp/ since 2026-12-23. Every push to `main`
 tests, builds and publishes it, so ask the owner before pushing.
 
-1. Owner: open the live page on the iPad 3 and report what it shows (see the certificate issue below).
+1. Owner reported that importing fails in Safari (iPad model and symptom not known). A likely fix is
+   committed; push it, then have the owner confirm on the iPad.
 2. Work through the real iPad checks under "Get it onto the iPad".
 
 ## Decisions
 
+- File pickers have no `accept` filter: Safari ignores file endings but obeys types, so the old
+  filter probably allowed only pictures. The app checks the kind itself after picking.
+- Version history (snapshots or GitHub commits) was proposed on 2026-12-23; the owner chose to skip it.
 - Must run on an iPad 3 (32-bit, iOS 9.3.6) and on modern machines: two builds from one source.
 - Look: "Save Room, lived in" (`docs/mockups/concepts.html`), chosen by the owner after a crowded and
   a too simple version. Detail stays on the page frames and the shelf, none near the text. The lamp
@@ -77,7 +81,8 @@ tests, builds and publishes it, so ask the owner before pushing.
 
 ### 4. Later, only if needed
 
-- [ ] Add to Home Screen and offline use
+- [x] Add to Home Screen, which opens full screen
+- [ ] Offline use
 - [ ] Sync between devices (needs login and storage)
 
 ## Known issues
