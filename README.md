@@ -9,7 +9,7 @@ Review a translation next to its source and fix it in the browser, on a laptop o
 
 ## Use
 
-1. Open the original on the left and your translation on the right. Select the translation's
+1. **Import** the original on the left and your translation on the right. Select the translation's
    pictures together with it, or use **Add pictures** afterwards.
 2. HTML: tap text in **Preview** to fix wording. Use **Code** for structure, then **Format**.
 3. **Export** to download the corrected file.
@@ -20,7 +20,7 @@ visit, so export when you finish. Images and the source file must be reopened af
 ## Old iPads (iOS 9)
 
 `npm run build` also makes a second build for Safari 9, which newer browsers never load. There, the
-code view is a plain text box, PDFs use an older viewer, and **Export** shows the text to copy,
+code view uses an older editor, PDFs use an older viewer, and **Export** shows the text to copy,
 because that Safari cannot save files. See PLAN.md for what is still unverified.
 
 ## Develop

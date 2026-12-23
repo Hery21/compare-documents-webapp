@@ -3,7 +3,7 @@
 Single source of truth for what is done and what is next. Update it in the same piece of work
 that changes it: tick the box, add what you learned, keep "Next up" current.
 
-Last updated: 2026-12-23 (iOS 9 support and Y2K look)
+Last updated: 2026-12-23 (theme toggle, coloured code, Import buttons)
 
 ## Goal
 
@@ -46,6 +46,9 @@ current UI and adopt what is better.
 - [x] README
 - [x] Old Safari build, checked by `scripts/finish-legacy.mjs`
 - [x] Y2K look
+- [x] Light and dark theme: follows the device until chosen, then remembered
+- [x] Colour-coded code on both builds (CodeMirror 6, and 5 for iOS 9), one palette in styles.css
+- [x] Buttons say Import instead of Open
 - [x] UI redesign: a header per side, empty states, save state, missing picture notice
 
 ## To do
@@ -79,6 +82,10 @@ current UI and adopt what is better.
 - [ ] Sync between devices (needs login and storage)
 
 ## Known issues
+
+- The dark theme dims documents but keeps their own colours, so the preview stays true.
+- `npm run build` takes about 80 seconds, nearly all of it transpiling for iOS 9. Use `npm run dev`
+  for quick checks of the modern version.
 
 - **iPad 3 and GitHub Pages:** the site's certificate chains to ISRG Root X1, which iOS 9 does not
   trust. Options: install that root certificate on the iPad (owner's decision), or another host.
