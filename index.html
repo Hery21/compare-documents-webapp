@@ -3,88 +3,102 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f8fa" />
+    <meta name="theme-color" content="#463a68" />
     <title>Compare Document</title>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
     <nav class="pane-switch" aria-label="Show">
-      <div class="segmented">
-        <button type="button" data-pane="source">Source</button>
-        <button type="button" data-pane="target">Translation</button>
-      </div>
-      <button type="button" class="theme-toggle">Dark</button>
+      <button type="button" data-pane="source" data-letters="Original"></button>
+      <button type="button" data-pane="target" data-letters="Translation"></button>
     </nav>
 
     <main data-pane="target">
-      <section id="source" aria-label="Source document">
+      <section id="source" aria-label="Original document">
         <header>
-          <div class="title">
-            <h1 id="source-name">Source</h1>
-            <p id="source-state">The original, read only</p>
-          </div>
-          <div class="actions">
-            <button type="button" class="theme-toggle">Dark</button>
-            <button type="button" data-opens="source-input">Import</button>
+          <h1 id="source-name" data-name="Original"></h1>
+          <div class="tools">
+            <button type="button" data-opens="source-input" data-letters="Import"></button>
           </div>
         </header>
-        <div class="view" id="source-view">
-          <div class="empty">
-            <h2>Import the original</h2>
-            <p>PDF, Word, HTML, Markdown or text. It is only for reading.</p>
-            <button type="button" class="primary" data-opens="source-input">Import original</button>
+        <div class="page">
+          <div class="view" id="source-view">
+            <div class="empty">
+              <canvas data-sprite="drawer"></canvas>
+              <p>An empty drawer. A PDF, Word, HTML, Markdown or text file would fit.</p>
+              <button
+                type="button"
+                class="primary"
+                data-opens="source-input"
+                data-letters="Import original"
+              ></button>
+            </div>
           </div>
         </div>
       </section>
 
       <section id="target" aria-label="Translation">
         <header>
-          <div class="title">
-            <h1 id="target-name">Translation</h1>
-            <p id="save-state">The one you edit</p>
-          </div>
-          <div class="actions">
-            <div class="segmented needs-draft" role="group" aria-label="View" hidden>
-              <button id="preview-button" type="button">Preview</button>
-              <button id="code-button" type="button">Code</button>
-            </div>
-            <button id="format-button" type="button" hidden>Format</button>
-            <button type="button" data-opens="target-input">Import</button>
-            <button id="export-button" type="button" class="primary needs-draft" hidden>
-              Export
-            </button>
+          <h1 id="target-name" data-name="Translation"></h1>
+          <div class="tools">
+            <button id="format-button" type="button" data-letters="Format" hidden></button>
+            <button id="view-button" type="button" data-letters="Code" hidden></button>
+            <button type="button" data-opens="target-input" data-letters="Import"></button>
           </div>
         </header>
-        <div class="notice" id="missing" hidden>
-          <p id="missing-text"></p>
-          <button type="button" data-opens="target-input">Add pictures</button>
-        </div>
-        <div class="view">
-          <div class="empty" id="target-empty">
-            <h2>Import your translation</h2>
-            <p>HTML, Markdown or text. Select its pictures at the same time to see them.</p>
-            <button type="button" class="primary" data-opens="target-input">
-              Import translation
-            </button>
+        <div class="page">
+          <div class="notice" id="missing" hidden>
+            <p id="missing-text"></p>
+            <button type="button" data-opens="target-input" data-letters="Add pictures"></button>
           </div>
-          <iframe
-            id="preview"
-            title="Translation preview"
-            sandbox="allow-same-origin allow-scripts"
-            hidden
-          ></iframe>
-          <div id="code" hidden></div>
+          <div class="view">
+            <div class="empty" id="target-empty">
+              <canvas data-sprite="typewriter"></canvas>
+              <p>
+                A blank page. It takes HTML, Markdown or text. Select its pictures at the same time
+                to see them.
+              </p>
+              <button
+                type="button"
+                class="primary"
+                data-opens="target-input"
+                data-letters="Import translation"
+              ></button>
+            </div>
+            <iframe
+              id="preview"
+              title="Translation preview"
+              sandbox="allow-same-origin allow-scripts"
+              hidden
+            ></iframe>
+            <div id="code" hidden></div>
+          </div>
         </div>
       </section>
     </main>
+
+    <footer>
+      <canvas data-sprite="card"></canvas>
+      <p id="save-state" role="status"></p>
+      <canvas data-sprite="plant"></canvas>
+      <canvas data-sprite="radio"></canvas>
+      <button type="button" id="lamp"><canvas data-sprite="lamp"></canvas></button>
+      <button
+        id="export-button"
+        type="button"
+        class="primary"
+        data-letters="Export"
+        disabled
+      ></button>
+    </footer>
 
     <div id="copy" class="sheet" role="dialog" aria-labelledby="copy-title" hidden>
       <h2 id="copy-title">Copy your translation</h2>
       <p>This Safari cannot save files. Tap in the text, choose Select All, then Copy.</p>
       <textarea id="copy-text" aria-label="Translation text" readonly></textarea>
-      <div class="actions">
-        <button type="button" id="copy-cancel">Cancel</button>
-        <button type="button" id="copy-done" class="primary">I copied it</button>
+      <div class="tools">
+        <button type="button" id="copy-cancel" data-letters="Cancel"></button>
+        <button type="button" id="copy-done" class="primary" data-letters="I copied it"></button>
       </div>
     </div>
 

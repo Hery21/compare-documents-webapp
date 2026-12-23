@@ -1,70 +1,66 @@
 /*
- * Y2K diary look: mint and baby blue window bars, lilac accents, square hard-shadow buttons.
- * The documents themselves stay plain white and quiet.
+ * Save Room: a quiet pixel room around two plain pages. Detail stays on the frames and the shelf.
+ * One pixel of the drawing is 4px here. The lamp is the theme switch: dark is evening, lamp lit.
  * Written for Safari 9 too: no grid, no flex gap, fallbacks ahead of dvh and env().
  */
 :root {
-  --ink: #25364a;
-  --soft-ink: #4c6070;
-  --line: #647f86;
-  --sky: #dcecf4;
-  --mint: #bce8d5;
-  --lilac: #e9e4fb;
-  --pink: #ffd9e8;
-  --butter: #fff1d6;
-  --teal: #215e5d;
+  --ink: #2e2447;
+  --paper: #fffdf6;
+  --pink: #e8b7c4;
+  --pink-lo: #cf93a6;
+  --butter: #f6ecd6;
+
+  /* The room */
+  --wall: #d6cdee;
+  --stripe: #cfc4ea;
+  --edge: #2e2447;
+  --shelf: #a99bd4;
+  --shelf-lo: #8c7dbb;
+  --text: #2e2447;
+  --link: #54488a;
+  --warn: #8a1c46;
+
+  /* The code view */
+  --surface: #fffdf6;
+  --gutter: #ece6f7;
+  --code-ink: #2e2447;
+  --soft-ink: #5f5580;
+  --line: #a99bd4;
+  --problem: #f6dbe3;
   --correction: #9c1c4b;
-  --on-ink: #fff;
-  --surface: #fff;
-  --grid: rgba(255, 255, 255, 0.7);
-  --shadow: rgba(37, 54, 74, 0.35);
-  --selection: #cfe3f7;
+  --selection: #d9cff2;
   --code-tag: #0b6158;
   --code-attribute: #6a3fb0;
   --code-string: #a3245c;
   --code-number: #0f5c9c;
   --code-keyword: #1f4fbf;
-  --code-comment: #5d6b78;
+  --code-comment: #6a6184;
 }
 
-/* The same diary after lights out. Documents keep their own colours and are only dimmed. */
 [data-theme='dark'] {
-  color-scheme: dark;
-  --ink: #e4ecf5;
-  --soft-ink: #a9b8c8;
-  --line: #5a7080;
-  --sky: #1d2c3f;
-  --mint: #1d3d3a;
-  --lilac: #262440;
-  --pink: #4d2a44;
-  --butter: #463a20;
-  --teal: #8fdcc0;
+  --wall: #463a68;
+  --stripe: #4c4072;
+  --edge: #211936;
+  --shelf: #7a6488;
+  --shelf-lo: #5e4a70;
+  --text: #f6ecd6;
+  --link: #c9bfe8;
+  --warn: #ffb9cc;
+
+  --surface: #2a2142;
+  --gutter: #332950;
+  --code-ink: #f0e8f7;
+  --soft-ink: #b3a7d0;
+  --line: #5f5288;
+  --problem: #57335a;
   --correction: #ff9dbf;
-  --on-ink: #16202e;
-  --surface: #16202e;
-  --grid: rgba(255, 255, 255, 0.06);
-  --shadow: rgba(0, 0, 0, 0.5);
-  --selection: #34507a;
-  --code-tag: #7fdcc0;
-  --code-attribute: #c4b0ff;
-  --code-string: #ffa6c9;
-  --code-number: #8fc7ff;
-  --code-keyword: #9db8ff;
-  --code-comment: #93a3b3;
-}
-
-[data-theme='dark'] iframe,
-[data-theme='dark'] #source-view canvas {
-  opacity: 0.82;
-}
-
-/* Cleaner dimming where memory allows; on an iPad 3 a filter on a long page is too costly. */
-@supports (aspect-ratio: 1 / 1) {
-  [data-theme='dark'] iframe,
-  [data-theme='dark'] #source-view canvas {
-    opacity: 1;
-    filter: brightness(0.82);
-  }
+  --selection: #574a86;
+  --code-tag: #8fdcc0;
+  --code-attribute: #cbb8ff;
+  --code-string: #ffb0cd;
+  --code-number: #9accff;
+  --code-keyword: #aebfff;
+  --code-comment: #a599c4;
 }
 
 * {
@@ -92,47 +88,67 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   font:
-    15px/1.4 -apple-system,
+    15px/1.5 -apple-system,
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: var(--ink);
-  background: var(--sky);
+  color: var(--text);
+  background-color: var(--wall);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--wall) 0,
+    var(--wall) 24px,
+    var(--stripe) 24px,
+    var(--stripe) 48px
+  );
 }
 
 h1,
 h2,
 p {
   margin: 0;
+  font-size: inherit;
 }
 
-h1,
-h2 {
-  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+canvas {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: pixelated;
 }
 
+/* Words are drawn one by one, so a line of them wraps like text. */
+[data-letters] canvas {
+  display: inline-block;
+  margin: 2px 4px;
+  vertical-align: middle;
+}
+
+/* The text behind the drawing. Not opacity: 0, which VoiceOver would skip. */
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* Quiet buttons are words on the wall. Only what matters most gets a box. */
 button {
   min-height: 44px;
-  padding: 0 0.85rem;
+  padding: 0 4px;
   font: inherit;
-  font-weight: 600;
-  color: var(--ink);
-  background: var(--surface);
-  border: 2px solid var(--ink);
-  border-radius: 3px;
-  box-shadow: 3px 3px 0 var(--shadow);
+  color: var(--link);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-button:active {
-  box-shadow: none;
-  -webkit-transform: translate(3px, 3px);
-  transform: translate(3px, 3px);
-}
-
 button:focus {
-  outline: 3px solid var(--code-number);
+  outline: 4px solid #5f76a5;
   outline-offset: 2px;
 }
 
@@ -140,35 +156,37 @@ button:focus:not(:focus-visible) {
   outline: none;
 }
 
-button.primary,
-.segmented button[aria-pressed='true'] {
-  color: var(--on-ink);
-  background: var(--ink);
+button.primary {
+  min-height: 40px;
+  margin: 4px;
+  padding: 0 10px 4px;
+  color: var(--ink);
+  background: var(--pink);
+  box-shadow:
+    inset 0 -4px 0 var(--pink-lo),
+    0 -4px 0 var(--edge),
+    0 4px 0 var(--edge),
+    -4px 0 0 var(--edge),
+    4px 0 0 var(--edge);
 }
 
-.segmented,
-.actions {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-align-items: center;
-  align-items: center;
+button.primary:focus {
+  outline-offset: 6px;
 }
 
-.segmented button {
-  border-radius: 0;
-  box-shadow: none;
+button.primary:active {
+  padding: 4px 10px 0;
+  box-shadow:
+    inset 0 4px 0 var(--pink-lo),
+    0 -4px 0 var(--edge),
+    0 4px 0 var(--edge),
+    -4px 0 0 var(--edge),
+    4px 0 0 var(--edge);
 }
 
-.segmented button + button {
-  border-left: 0;
-}
-
-.actions {
-  margin-left: auto;
-}
-
-.actions > * {
-  margin-left: 0.6rem;
+/* Keeps its place, so nothing on the shelf moves when it appears. */
+button:disabled {
+  visibility: hidden;
 }
 
 main {
@@ -177,6 +195,7 @@ main {
   min-height: 0;
   display: -webkit-flex;
   display: flex;
+  padding: 10px 12px;
 }
 
 section {
@@ -188,85 +207,112 @@ section {
   display: flex;
   -webkit-flex-direction: column;
   flex-direction: column;
+  padding: 0 12px;
 }
 
 #source {
-  border-right: 3px solid var(--line);
+  --tab: #8ba1cc;
+  --tab-hi: #c9bfe8;
+  --tab-lo: #5f76a5;
+}
+
+#target {
+  --tab: #b5e0cd;
+  --tab-hi: #fffdf6;
+  --tab-lo: #8cc4ae;
 }
 
 header,
-.notice {
+.tools,
+.notice,
+footer {
   display: -webkit-flex;
   display: flex;
-  -webkit-align-items: center;
-  align-items: center;
-  padding: 0.45rem 0.75rem;
-  border-bottom: 2px solid var(--line);
 }
 
-/* When the file name would be squeezed, the controls drop to their own row instead. */
 header {
-  min-height: 64px;
-  -webkit-flex-wrap: wrap;
-  flex-wrap: wrap;
-  background: var(--sky);
-}
-
-#target header {
-  background: var(--mint);
-}
-
-.title {
-  -webkit-flex: 1 1 13rem;
-  flex: 1 1 13rem;
-  min-width: 0;
+  -webkit-align-items: flex-end;
+  align-items: flex-end;
+  min-height: 48px;
 }
 
 h1 {
-  font-size: 1.0625rem;
+  min-width: 0;
   overflow: hidden;
+  margin: 4px 4px 0 20px;
+  padding: 10px 10px 8px;
+  line-height: 20px;
   white-space: nowrap;
   text-overflow: ellipsis;
+  color: var(--ink);
+  background: var(--tab);
+  box-shadow:
+    inset 0 4px 0 var(--tab-hi),
+    0 -4px 0 var(--edge),
+    -4px 0 0 var(--edge),
+    4px 0 0 var(--edge);
 }
 
-h1::before {
-  content: '\2726\00a0';
-  color: var(--teal);
+.tools {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
-.title p {
-  font-size: 0.8125rem;
-  color: var(--soft-ink);
+.tools > * {
+  margin-left: 8px;
 }
 
-.title p.warn {
-  color: var(--correction);
-  font-weight: 700;
+.page {
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  margin: 4px;
+  padding: 8px;
+  background: var(--tab);
+  box-shadow:
+    inset 0 4px 0 var(--tab-hi),
+    inset 0 -4px 0 var(--tab-lo),
+    inset -4px 0 0 var(--tab-lo),
+    0 -4px 0 var(--edge),
+    0 4px 0 var(--edge),
+    -4px 0 0 var(--edge),
+    4px 0 0 var(--edge);
 }
 
 .notice {
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 4px 12px;
+  color: var(--ink);
   background: var(--butter);
+  border-bottom: 4px solid var(--tab-lo);
 }
 
 .notice p {
   -webkit-flex: 1;
   flex: 1;
   min-width: 0;
-  margin-right: 0.6rem;
+  max-height: 4.5em;
+  overflow: auto;
+  margin-right: 12px;
 }
 
-/* A faint pixel grid on the desk behind the documents. */
+.notice button {
+  color: #54488a;
+}
+
 .view {
   -webkit-flex: 1;
   flex: 1;
   min-height: 0;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  background-color: var(--lilac);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background: var(--paper);
 }
 
 /* width/min-width: older iOS Safari widens frames to fit their content without this. */
@@ -306,20 +352,24 @@ iframe {
     monospace;
 }
 
+[data-theme='dark'] #code {
+  color-scheme: dark;
+}
+
 /* Editor chrome and code colours, shared by CodeMirror 6 (cm-editor, tok-) and 5 (CodeMirror, cm-). */
 #code .CodeMirror {
   -webkit-flex: 1;
   flex: 1;
   height: auto;
   min-height: 0;
-  color: var(--ink);
+  color: var(--code-ink);
   background: var(--surface);
 }
 
 #code .cm-gutters,
 #code .CodeMirror-gutters {
   color: var(--soft-ink);
-  background: var(--sky);
+  background: var(--gutter);
   border-right: 1px solid var(--line);
 }
 
@@ -334,7 +384,7 @@ iframe {
 
 #code .cm-cursor,
 #code .CodeMirror-cursor {
-  border-left-color: var(--ink);
+  border-left-color: var(--code-ink);
 }
 
 #code .cm-selectionBackground,
@@ -345,12 +395,12 @@ iframe {
 #code .cm-panels,
 #code .cm-panel,
 .cm-editor .cm-tooltip {
-  color: var(--ink);
-  background: var(--pink);
+  color: var(--code-ink);
+  background: var(--problem);
 }
 
 #code .cm-panel-lint ul [aria-selected] {
-  color: var(--ink);
+  color: var(--code-ink);
   background: var(--surface);
 }
 
@@ -409,38 +459,79 @@ iframe {
   overflow: auto;
   margin: 0;
   padding: 0.75rem;
-  background: var(--pink);
+  background: var(--problem);
   border-top: 2px solid var(--line);
 }
 
-#source-view canvas {
+#source-view > canvas {
   display: block;
   width: 96%;
-  margin: 0.75rem auto;
+  margin: 12px auto;
   background: #fff;
+  image-rendering: auto;
 }
 
-/* Empty sides look like a small diary window. */
 .empty {
-  max-width: 21rem;
-  margin: 14vh auto 0;
-  padding-bottom: 1.5rem;
+  max-width: 22rem;
+  margin: 0 auto;
+  padding: 14vh 16px 16px;
   text-align: center;
-  background: var(--surface);
-  border: 2px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--shadow);
-}
-
-.empty h2 {
-  padding: 0.6rem;
-  font-size: 1.1875rem;
-  background: var(--pink);
-  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
 }
 
 .empty p {
-  margin: 1.25rem;
-  color: var(--soft-ink);
+  margin: 16px 0;
+}
+
+/* The shelf: lip, front edge with one step of shading, underside. */
+footer {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  -webkit-align-items: flex-end;
+  align-items: flex-end;
+  padding: 0 28px 20px;
+  box-shadow:
+    inset 0 -4px 0 var(--edge),
+    inset 0 -8px 0 var(--shelf-lo),
+    inset 0 -16px 0 var(--shelf),
+    inset 0 -20px 0 var(--edge);
+}
+
+footer > * {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+footer canvas {
+  display: block;
+}
+
+#save-state {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px 22px;
+}
+
+#save-state canvas {
+  display: inline-block;
+}
+
+#save-state.warn {
+  color: var(--warn);
+}
+
+[data-sprite='radio'] {
+  margin-left: 36px;
+}
+
+#lamp {
+  margin: 0 20px;
+  padding: 0;
+}
+
+#export-button {
+  margin-bottom: 20px;
 }
 
 .sheet {
@@ -454,16 +545,22 @@ iframe {
   display: flex;
   -webkit-flex-direction: column;
   flex-direction: column;
-  padding: 1rem;
-  background: var(--sky);
+  padding: 16px;
+  background: var(--wall);
+}
+
+.sheet h2 {
+  font-size: 1.25rem;
 }
 
 .sheet textarea {
-  color: var(--ink);
+  color: var(--code-ink);
   background: var(--surface);
+  border: 4px solid var(--edge);
+  border-radius: 0;
   -webkit-flex: 1;
   flex: 1;
-  margin: 0.75rem 0;
+  margin: 12px 0;
 }
 
 .offscreen {
@@ -473,23 +570,28 @@ iframe {
 }
 
 #toast {
+  pointer-events: none;
   position: fixed;
-  left: 1rem;
-  right: 1rem;
-  /* Below the headers, clear of the problem list at the bottom. */
-  top: 8rem;
+  left: 16px;
+  right: 16px;
+  /* In front of the shelf's ornaments, clear of notices and the problem list. */
+  bottom: 32px;
   z-index: 3;
   max-width: 28rem;
   margin: 0 auto;
-  padding: 0.6rem 1rem;
+  padding: 10px 16px;
   text-align: center;
-  color: var(--on-ink);
-  background: var(--ink);
-  box-shadow: 4px 4px 0 var(--mint);
+  color: var(--ink);
+  background: var(--butter);
+  box-shadow:
+    0 -4px 0 var(--edge),
+    0 4px 0 var(--edge),
+    -4px 0 0 var(--edge),
+    4px 0 0 var(--edge);
 }
 
 #toast.error {
-  background: var(--correction);
+  background: var(--pink);
 }
 
 .pane-switch {
@@ -498,33 +600,63 @@ iframe {
 
 /* Portrait iPad and phones: one side at a time. */
 @media (max-width: 899px) {
-  #source {
-    border-right: 0;
-  }
-
   main[data-pane='target'] #source,
   main[data-pane='source'] #target {
     display: none;
   }
 
+  main {
+    padding: 0 4px 10px;
+  }
+
   .pane-switch {
     display: -webkit-flex;
     display: flex;
-    margin: 0.5rem 0.75rem;
+    padding: 4px 24px 0;
   }
 
-  .pane-switch .segmented,
-  .pane-switch .segmented button {
-    -webkit-flex: 1;
-    flex: 1;
+  .pane-switch button {
+    margin-right: 16px;
   }
 
-  .pane-switch .theme-toggle {
-    margin-left: 0.6rem;
+  .pane-switch button[aria-pressed='true'] {
+    box-shadow: inset 0 -4px 0 var(--pink-lo);
   }
 
-  /* The switch bar already has one. */
-  header .theme-toggle {
-    display: none;
+  [data-sprite='plant'] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 599px) {
+  main {
+    padding: 0 0 8px;
+  }
+
+  section {
+    padding: 0 4px;
+  }
+
+  footer {
+    padding: 0 12px 20px;
+  }
+
+  [data-sprite='radio'] {
+    display: none !important;
+  }
+
+  #save-state {
+    position: relative;
+    z-index: 1;
+    padding: 0 0 14px 4px;
+  }
+
+  /* The outer dots of light may fall behind its neighbours. */
+  #lamp {
+    margin: 0 -24px;
+  }
+
+  #export-button {
+    position: relative;
   }
 }

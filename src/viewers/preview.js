@@ -6,7 +6,7 @@ import { showInFrame } from './frame.js';
 const ORIGINAL_SRC = 'data-original-src';
 // Added to the preview only, never to the document: shows what is being edited.
 const EDIT_STYLE =
-  '[data-edit]:hover{outline:1px dashed #8aa3df}[data-edit]:focus{outline:2px solid #1f4fbf;outline-offset:2px}';
+  '[data-edit]:hover{outline:1px dashed #cf93a6}[data-edit]:focus{position:relative;outline:0}[data-edit]:focus::before{content:"";position:absolute;top:0;bottom:0;left:-16px;width:4px;background:#cf93a6}';
 
 /** Swaps relative image paths for files the user picked, matched by file name. */
 function showImages(doc, images) {

@@ -2,6 +2,7 @@ import { loadDraft, saveDraft } from './core/draft.js';
 import { kindOf } from './core/kind.js';
 import { otherTheme, readTheme, saveTheme } from './core/theme.js';
 import { describeSave } from './core/ui.js';
+import { paintSprites, write } from './pixels/paint.js';
 import { readFile } from './platform/readFile.js';
 import { showInFrame } from './viewers/frame.js';
 import { showEditablePreview } from './viewers/preview.js';
@@ -16,6 +17,8 @@ const images = new Map();
 let draft = null; // { name, text, dirty }
 let view = 'preview';
 let toastTimer;
+let theme;
+let mood = 'none';
 
 let editor;
 
@@ -45,9 +48,40 @@ function setText(text) {
 }
 
 function persist() {
-  const state = describeSave(draft, saveDraft(localStorage, draft));
-  $('#save-state').textContent = state.text;
-  $('#save-state').classList.toggle('warn', state.warn);
+  showSave(saveDraft(localStorage, draft));
+}
+
+function showSave(stored) {
+  const state = describeSave(draft, stored);
+  const line = $('#save-state');
+  if (line.getAttribute('data-letters') === state.text) return;
+  line.classList.toggle('warn', Boolean(state.warn));
+  write(line, state.text);
+  mood = state.mood;
+  paintRoom();
+}
+
+/** Objects shrink where the screen is short or narrow, so the documents keep the room. */
+function paintRoom() {
+  const small = window.innerHeight < 700 || window.innerWidth < 600;
+  paintSprites({ mood, evening: theme === 'dark' }, small ? 3 : 4);
+}
+
+/** Writes each document's name on its tab, in the space its buttons leave free. */
+function showNames() {
+  for (const tab of $$('[data-name]')) {
+    const room = tab.parentNode.clientWidth - tab.nextElementSibling.offsetWidth;
+    tab.title = tab.dataset.name;
+    write(tab, tab.dataset.name, room - 60);
+  }
+}
+
+function paint() {
+  for (const element of $$('[data-letters]:not([data-name])')) {
+    write(element, element.getAttribute('data-letters'));
+  }
+  showNames();
+  paintRoom();
 }
 
 function showMissing(names) {
@@ -61,15 +95,15 @@ async function render(nextView) {
   const kind = kindOf(draft.name);
   view = kind === 'text' ? 'code' : nextView;
 
-  $('#target-name').textContent = draft.name;
+  $('#target-name').dataset.name = draft.name;
   $('#target-empty').hidden = true;
-  for (const element of $$('.needs-draft')) element.hidden = false;
+  $('#export-button').disabled = false;
   preview.hidden = view !== 'preview';
   code.hidden = view !== 'code';
-  $('#preview-button').setAttribute('aria-pressed', view === 'preview');
-  $('#code-button').setAttribute('aria-pressed', view === 'code');
-  $('#preview-button').hidden = kind === 'text';
+  $('#view-button').hidden = kind === 'text';
+  write($('#view-button'), view === 'code' ? 'Preview' : 'Code');
   $('#format-button').hidden = kind !== 'html' || view !== 'code';
+  showNames();
   showMissing([]);
 
   if (view === 'code') {
@@ -110,7 +144,8 @@ async function openSource(file) {
   toast(`Importing ${file.name}…`);
   try {
     await showSource($('#source-view'), file, kind);
-    $('#source-name').textContent = file.name;
+    $('#source-name').dataset.name = file.name;
+    showNames();
     toast(`Imported ${file.name}`);
   } catch (error) {
     toast(`Could not import ${file.name}: ${error.message}`, { error: true });
@@ -151,25 +186,22 @@ function showPane(pane) {
   for (const button of $$('[data-pane][type]')) {
     button.setAttribute('aria-pressed', button.dataset.pane === pane);
   }
+  showNames();
 }
 
-function applyTheme(theme) {
+function applyTheme(next) {
+  theme = next;
   document.documentElement.setAttribute('data-theme', theme);
-  for (const button of $$('.theme-toggle')) {
-    button.textContent = theme === 'dark' ? 'Light' : 'Dark';
-    button.setAttribute('aria-label', `Switch to ${otherTheme(theme)} theme`);
-  }
+  $('meta[name="theme-color"]').content = theme === 'dark' ? '#463a68' : '#d6cdee';
+  $('#lamp').setAttribute('aria-label', `Lamp: switch to ${otherTheme(theme)} theme`);
+  paint();
 }
 
-let theme = readTheme(localStorage, matchMedia('(prefers-color-scheme: dark)').matches);
-applyTheme(theme);
-for (const button of $$('.theme-toggle')) {
-  button.addEventListener('click', () => {
-    theme = otherTheme(theme);
-    saveTheme(localStorage, theme);
-    applyTheme(theme);
-  });
-}
+$('#lamp').addEventListener('click', () => {
+  applyTheme(otherTheme(theme));
+  saveTheme(localStorage, theme);
+});
+window.addEventListener('resize', paint);
 
 for (const button of $$('[data-opens]')) {
   button.addEventListener('click', () => document.getElementById(button.dataset.opens).click());
@@ -189,8 +221,7 @@ $('#target-input').addEventListener('change', async ({ target }) => {
 for (const button of $$('[data-pane][type]')) {
   button.addEventListener('click', () => showPane(button.dataset.pane));
 }
-$('#preview-button').addEventListener('click', () => render('preview'));
-$('#code-button').addEventListener('click', () => render('code'));
+$('#view-button').addEventListener('click', () => render(view === 'code' ? 'preview' : 'code'));
 $('#format-button').addEventListener('click', async () => {
   try {
     await editor.format();
@@ -201,8 +232,11 @@ $('#format-button').addEventListener('click', async () => {
 $('#export-button').addEventListener('click', exportTranslation);
 
 showPane('target');
+applyTheme(readTheme(localStorage, matchMedia('(prefers-color-scheme: dark)').matches));
 draft = loadDraft(localStorage);
 if (draft) {
   persist();
   render(view);
+} else {
+  showSave(true);
 }

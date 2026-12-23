@@ -8,9 +8,11 @@ export function missingImages(paths, picked) {
   return [...new Set(names)].filter((name) => !picked.has(name));
 }
 
-export function describeSave({ dirty }, stored) {
-  if (!stored) return { text: 'Autosave failed, export now', warn: true };
-  return dirty
-    ? { text: 'Changes not exported', warn: true }
-    : { text: 'Nothing new to export', warn: false };
+/** The status line, and the mood of the memory card beside it. */
+export function describeSave(draft, stored) {
+  if (!draft) return { text: 'Nothing to save yet.', mood: 'none' };
+  if (!stored) return { text: 'Autosave failed, export now', mood: 'edit', warn: true };
+  return draft.dirty
+    ? { text: 'Changes not exported', mood: 'edit' }
+    : { text: 'Nothing new to export', mood: 'done' };
 }
