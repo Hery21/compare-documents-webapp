@@ -3,7 +3,7 @@
 Single source of truth for what is done and what is next. Update it in the same piece of work
 that changes it: tick the box, add what you learned, keep "Next up" current.
 
-Last updated: 2026-12-23 (theme toggle, coloured code, Import buttons)
+Last updated: 2026-12-23 (Save Room look built into the app)
 
 ## Goal
 
@@ -18,21 +18,16 @@ GitHub Actions; the deploy step failed because Pages was not yet enabled.
 2. Push `main` (or re-run the workflow) and check https://hery21.github.io/compare-documents-webapp/
 3. Test on the iPad.
 
-The UI redesign is committed locally and not pushed: the owner reviews it first. A prompt for a
-sample design from another session is in `docs/design-prompt.md`; compare that sample with the
-current UI and adopt what is better.
-
-## Design in progress
-
-The owner's style is Soft Pixel Nostalgia. From four concepts in `docs/mockups/concepts.html` they
-liked **Save Room** but found it too crowded, then found "Save Room, calmer" too simple. "Save Room,
-lived in" is the middle version awaiting approval: detail on the shelf and page frames, none near the
-text. The code view, missing pictures notice and portrait layout are not drawn yet. The app itself still has the earlier Y2K look.
+The Save Room look is committed locally and not pushed: pushing publishes it, so ask the owner first.
 
 ## Decisions
 
 - Must run on an iPad 3 (32-bit, iOS 9.3.6) and on modern machines: two builds from one source.
-- Look: Y2K, in the spirit of NewJeans, with original motifs. Based on the owner's sample mockup.
+- Look: "Save Room, lived in" (`docs/mockups/concepts.html`), chosen by the owner after a crowded and
+  a too simple version. Detail stays on the page frames and the shelf, none near the text. The lamp
+  is the theme switch. It replaced the Y2K diary look.
+- Pixel lettering is drawn from a small built-in font (space to z). Names with other letters, such
+  as accents, are shown in the normal font.
 
 - Source pane is read-only and accepts PDF, DOCX, HTML, Markdown and TXT.
 - Translation pane edits HTML (preview and code), Markdown and TXT (code). No DOCX editing:
@@ -52,7 +47,7 @@ text. The code view, missing pictures notice and portrait layout are not drawn y
 - [x] Scripts in opened documents are blocked
 - [x] README
 - [x] Old Safari build, checked by `scripts/finish-legacy.mjs`
-- [x] Y2K look
+- [x] Save Room look: pixel letters and sprites, shelf with status, lamp and Export
 - [x] Light and dark theme: follows the device until chosen, then remembered
 - [x] Colour-coded code on both builds (CodeMirror 6, and 5 for iOS 9), one palette in styles.css
 - [x] Buttons say Import instead of Open
@@ -90,7 +85,7 @@ text. The code view, missing pictures notice and portrait layout are not drawn y
 
 ## Known issues
 
-- The dark theme dims documents but keeps their own colours, so the preview stays true.
+- Documents look the same in both themes, so the preview stays true. Only the room and code change.
 - `npm run build` takes about 80 seconds, nearly all of it transpiling for iOS 9. Use `npm run dev`
   for quick checks of the modern version.
 
