@@ -3,7 +3,7 @@
 Single source of truth for what is done and what is next. Update it in the same piece of work
 that changes it: tick the box, add what you learned, keep "Next up" current.
 
-Last updated: 2026-12-23 (UI redesign)
+Last updated: 2026-12-23 (iOS 9 support and Y2K look)
 
 ## Goal
 
@@ -24,6 +24,9 @@ current UI and adopt what is better.
 
 ## Decisions
 
+- Must run on an iPad 3 (32-bit, iOS 9.3.6) and on modern machines: two builds from one source.
+- Look: Y2K, in the spirit of NewJeans, with original motifs. Based on the owner's sample mockup.
+
 - Source pane is read-only and accepts PDF, DOCX, HTML, Markdown and TXT.
 - Translation pane edits HTML (preview and code), Markdown and TXT (code). No DOCX editing:
   saving it back from a browser loses formatting.
@@ -41,6 +44,8 @@ current UI and adopt what is better.
 - [x] Autosave, export, picking images together with the translation
 - [x] Scripts in opened documents are blocked
 - [x] README
+- [x] Old Safari build, checked by `scripts/finish-legacy.mjs`
+- [x] Y2K look
 - [x] UI redesign: a header per side, empty states, save state, missing picture notice
 
 ## To do
@@ -74,6 +79,14 @@ current UI and adopt what is better.
 - [ ] Sync between devices (needs login and storage)
 
 ## Known issues
+
+- **iPad 3 and GitHub Pages:** the site's certificate chains to ISRG Root X1, which iOS 9 does not
+  trust. Options: install that root certificate on the iPad (owner's decision), or another host.
+- **Nothing is verified on a real iOS 9 device.** The old build was run in a current browser with
+  newer features removed. Unknown: whether its file picker offers `.html`, `.pdf` or `.docx`.
+- iOS 9 cannot save files; Export offers the text for copying. A whole book may be awkward to copy.
+- The old PDF viewer (pdf.js 2.0.943) has a known code execution flaw; `isEvalSupported: false` is
+  the mitigation. Open only PDFs you trust on the old iPad.
 
 - The translation file has an unclosed `<div class="book">` (line 689), so Format refuses it.
   The fix is `</div>` before `</body>`; it is the owner's document, so ask before editing it.

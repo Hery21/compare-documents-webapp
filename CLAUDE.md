@@ -8,5 +8,7 @@ Read [PLAN.md](PLAN.md) first: it holds the progress, decisions and next step. K
   dependency, then the least code.
 - TDD: write the failing test first. Commit it as `test:`, then the code as `feat:` or `fix:`.
 - Commit all work, one concern per commit: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`.
+- The app must run on iOS 9 Safari (iPad 3): no flex `gap` or grid, and check newer browser APIs.
+- Look: Y2K diary (see `src/styles.css`). Original motifs only, no band logos or characters.
 - Before committing: `npm test` and `npm run lint`.
 - The documents in the project root are personal. Never commit or publish them.

@@ -17,6 +17,12 @@ Review a translation next to its source and fix it in the browser, on a laptop o
 Edits autosave in the browser, but Safari may clear that storage after about a week without a
 visit, so export when you finish. Images and the source file must be reopened after a reload.
 
+## Old iPads (iOS 9)
+
+`npm run build` also makes a second build for Safari 9, which newer browsers never load. There, the
+code view is a plain text box, PDFs use an older viewer, and **Export** shows the text to copy,
+because that Safari cannot save files. See PLAN.md for what is still unverified.
+
 ## Develop
 
 ```sh
