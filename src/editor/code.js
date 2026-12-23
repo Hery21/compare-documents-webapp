@@ -1,5 +1,5 @@
 import { html } from '@codemirror/lang-html';
-import { linter, lintGutter } from '@codemirror/lint';
+import { forceLinting, linter, lintGutter, openLintPanel } from '@codemirror/lint';
 import { EditorView } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { formatHtml, lintHtml } from '../core/html.js';
@@ -35,7 +35,15 @@ export function createCodeEditor(parent, onChange) {
     /** Replaces the whole text as a single undoable step. */
     async format() {
       const before = view.state.doc.toString();
-      const after = await formatHtml(before);
+      let after;
+      try {
+        after = await formatHtml(before);
+      } catch (error) {
+        // The lint markers may be far off screen, so list the problems where they can be tapped.
+        forceLinting(view);
+        openLintPanel(view);
+        throw error;
+      }
       if (after !== before && view.state.doc.toString() === before) {
         view.dispatch({ changes: { from: 0, to: before.length, insert: after } });
       }
