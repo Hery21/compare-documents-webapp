@@ -1,6 +1,8 @@
 import { html } from '@codemirror/lang-html';
+import { syntaxHighlighting } from '@codemirror/language';
 import { forceLinting, linter, lintGutter, openLintPanel } from '@codemirror/lint';
 import { EditorView } from '@codemirror/view';
+import { classHighlighter } from '@lezer/highlight';
 import { basicSetup } from 'codemirror';
 import { formatHtml, lintHtml } from '../core/html.js';
 
@@ -24,6 +26,8 @@ export function createCodeEditor(parent, onChange) {
         parent,
         extensions: [
           basicSetup,
+          // Class names instead of fixed colours, so styles.css can theme both editors.
+          syntaxHighlighting(classHighlighter),
           EditorView.lineWrapping,
           isHtml ? [html(), htmlLinter, lintGutter()] : [],
           EditorView.updateListener.of((update) => {

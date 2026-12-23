@@ -12,10 +12,13 @@
   },
   "dependencies": {
     "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/language": "^6.13.1",
     "@codemirror/lint": "^6.9.8",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.4",
+    "@lezer/highlight": "^1.2.5",
     "codemirror": "^6.0.2",
+    "codemirror5": "npm:codemirror@^5.65.21",
     "htmlhint": "^1.9.2",
     "mammoth": "^1.13.1",
     "marked": "^18.4.4",
