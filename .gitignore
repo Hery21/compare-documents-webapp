@@ -7,3 +7,5 @@ dist/
 /*.html
 !/index.html
 /images/
+
+.claude/
