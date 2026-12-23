@@ -1,0 +1,27 @@
+# Compare Document
+
+Review a translation next to its source and fix it in the browser, on a laptop or an iPad.
+
+| Pane        | Formats                                    |
+| ----------- | ------------------------------------------ |
+| Source      | PDF, DOCX, HTML, Markdown, TXT (read-only) |
+| Translation | HTML, Markdown, TXT                        |
+
+## Use
+
+1. **Open source**, then **Open translation**. Select the translation's images together with it.
+2. HTML: tap text in **Preview** to fix wording. Use **Code** for structure, then **Format**.
+3. **Export** to download the corrected file.
+
+Edits autosave in the browser, but Safari may clear that storage after about a week without a
+visit, so export when you finish. Images and the source file must be reopened after a reload.
+
+## Develop
+
+```sh
+npm install
+npm run dev     # local server
+npm test        # unit tests (core logic)
+npm run lint    # ESLint and Prettier check
+npm run build   # static site in dist/, can be hosted anywhere
+```
