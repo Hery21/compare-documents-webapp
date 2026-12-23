@@ -1,4 +1,5 @@
 import { parse } from 'parse5';
+import { hasActiveContent } from './active.js';
 
 const SKIP = new Set(['head', 'script', 'style', 'template', 'textarea', 'svg']);
 
@@ -10,7 +11,8 @@ function findBlocks(node, blocks = []) {
   for (const child of node.childNodes ?? []) {
     if (!child.tagName || SKIP.has(child.tagName)) continue;
     const at = child.sourceCodeLocation;
-    if (child.tagName !== 'body' && hasOwnText(child) && at?.startTag && at.endTag) {
+    const editable = child.tagName !== 'body' && hasOwnText(child) && !hasActiveContent(child);
+    if (editable && at?.startTag && at.endTag) {
       blocks.push({
         start: at.startTag.endOffset,
         end: at.endTag.startOffset,
