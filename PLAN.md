@@ -11,12 +11,12 @@ Review a translation next to its source and fix the translation, on a laptop or 
 
 ## Next up
 
-Publish to GitHub Pages (chosen 2026-12-23). The workflow is ready; nothing is pushed yet.
+Pushed to https://github.com/Hery21/compare-documents-webapp. Tests, lint and build pass in
+GitHub Actions; the deploy step failed because Pages was not yet enabled.
 
-1. Decide whether to replace the personal email in the commit history before the first push.
-2. Owner creates an empty public repository on github.com (the `gh` CLI is not installed).
-3. In the repository: Settings, Pages, Source: "GitHub Actions".
-4. Add it as `origin` and push `main`; check the workflow run and open the page.
+1. Owner: repository Settings, Pages, Source: "GitHub Actions".
+2. Push `main` (or re-run the workflow) and check https://hery21.github.io/compare-documents-webapp/
+3. Test on the iPad.
 
 ## Decisions
 
@@ -44,7 +44,8 @@ Publish to GitHub Pages (chosen 2026-12-23). The workflow is ready; nothing is p
 
 - [x] Choose hosting: GitHub Pages
 - [x] Deploy workflow (`.github/workflows/pages.yml`)
-- [ ] Create the repository, push, and confirm the page loads
+- [x] Create the repository and push
+- [ ] Enable Pages and confirm the page loads
 - [ ] Test on the real iPad: opening files from Files, typing in the preview, Export,
       portrait and landscape, a large PDF
 
