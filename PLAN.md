@@ -3,7 +3,7 @@
 Single source of truth for what is done and what is next. Update it in the same piece of work
 that changes it: tick the box, add what you learned, keep "Next up" current.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-23 (UI redesign)
 
 ## Goal
 
@@ -17,6 +17,10 @@ GitHub Actions; the deploy step failed because Pages was not yet enabled.
 1. Owner: repository Settings, Pages, Source: "GitHub Actions".
 2. Push `main` (or re-run the workflow) and check https://hery21.github.io/compare-documents-webapp/
 3. Test on the iPad.
+
+The UI redesign is committed locally and not pushed: the owner reviews it first. A prompt for a
+sample design from another session is in `docs/design-prompt.md`; compare that sample with the
+current UI and adopt what is better.
 
 ## Decisions
 
@@ -37,6 +41,7 @@ GitHub Actions; the deploy step failed because Pages was not yet enabled.
 - [x] Autosave, export, picking images together with the translation
 - [x] Scripts in opened documents are blocked
 - [x] README
+- [x] UI redesign: a header per side, empty states, save state, missing picture notice
 
 ## To do
 

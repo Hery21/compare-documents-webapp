@@ -9,7 +9,8 @@ Review a translation next to its source and fix it in the browser, on a laptop o
 
 ## Use
 
-1. **Open source**, then **Open translation**. Select the translation's images together with it.
+1. Open the original on the left and your translation on the right. Select the translation's
+   pictures together with it, or use **Add pictures** afterwards.
 2. HTML: tap text in **Preview** to fix wording. Use **Code** for structure, then **Format**.
 3. **Export** to download the corrected file.
 
