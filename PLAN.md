@@ -11,14 +11,11 @@ Review a translation next to its source and fix the translation, on a laptop or 
 
 ## Next up
 
-Pushed to https://github.com/Hery21/compare-documents-webapp. Tests, lint and build pass in
-GitHub Actions; the deploy step failed because Pages was not yet enabled.
+Live at https://hery21.github.io/compare-documents-webapp/ since 2026-12-23. Every push to `main`
+tests, builds and publishes it, so ask the owner before pushing.
 
-1. Owner: repository Settings, Pages, Source: "GitHub Actions".
-2. Push `main` (or re-run the workflow) and check https://hery21.github.io/compare-documents-webapp/
-3. Test on the iPad.
-
-The Save Room look is committed locally and not pushed: pushing publishes it, so ask the owner first.
+1. Owner: open the live page on the iPad 3 and report what it shows (see the certificate issue below).
+2. Work through the real iPad checks under "Get it onto the iPad".
 
 ## Decisions
 
@@ -60,7 +57,7 @@ The Save Room look is committed locally and not pushed: pushing publishes it, so
 - [x] Choose hosting: GitHub Pages
 - [x] Deploy workflow (`.github/workflows/pages.yml`)
 - [x] Create the repository and push
-- [ ] Enable Pages and confirm the page loads
+- [x] Enable Pages and confirm the page loads
 - [ ] Test on the real iPad: opening files from Files, typing in the preview, Export,
       portrait and landscape, a large PDF
 
