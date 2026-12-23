@@ -97,6 +97,7 @@ async function render(nextView) {
 
   $('#target-name').dataset.name = draft.name;
   $('#target-empty').hidden = true;
+  $('[data-again="target"]').hidden = false;
   $('#export-button').disabled = false;
   preview.hidden = view !== 'preview';
   code.hidden = view !== 'code';
@@ -145,10 +146,25 @@ async function openSource(file) {
   try {
     await showSource($('#source-view'), file, kind);
     $('#source-name').dataset.name = file.name;
+    $('[data-again="source"]').hidden = false;
     showNames();
     toast(`Imported ${file.name}`);
   } catch (error) {
     toast(`Could not import ${file.name}: ${error.message}`, { error: true });
+  }
+}
+
+async function importFiles(side, files) {
+  if (!files.length) return;
+  if (side === 'source') {
+    await openSource(files[0]);
+    return;
+  }
+  showPane('target');
+  try {
+    await openTranslation(files);
+  } catch (error) {
+    toast(`Could not import ${files[0].name}: ${error.message}`, { error: true });
   }
 }
 
@@ -203,28 +219,12 @@ $('#lamp').addEventListener('click', () => {
 });
 window.addEventListener('resize', paint);
 
-for (const button of $$('[data-opens]')) {
-  button.addEventListener('click', () => {
-    const input = document.getElementById(button.dataset.opens);
-    // Cleared here, so the same file can be picked again, and not while a picked file is being read.
-    input.value = '';
-    input.click();
-  });
+/** Each picker covers its button, as Safari may ignore a hidden one opened by script. */
+for (const input of $$('[data-imports]')) {
+  // Cleared before picking, so the same file can be picked again.
+  input.addEventListener('click', () => (input.value = ''));
+  input.addEventListener('change', () => importFiles(input.dataset.imports, [...input.files]));
 }
-$('#source-input').addEventListener('change', async ({ target }) => {
-  const [file] = target.files;
-  if (file) await openSource(file);
-});
-$('#target-input').addEventListener('change', async ({ target }) => {
-  const files = [...target.files];
-  if (!files.length) return;
-  showPane('target');
-  try {
-    await openTranslation(files);
-  } catch (error) {
-    toast(`Could not import ${files[0].name}: ${error.message}`, { error: true });
-  }
-});
 for (const button of $$('[data-pane][type]')) {
   button.addEventListener('click', () => showPane(button.dataset.pane));
 }

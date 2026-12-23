@@ -25,7 +25,10 @@
         <header>
           <h1 id="source-name" data-name="Original"></h1>
           <div class="tools">
-            <button type="button" data-opens="source-input" data-letters="Import"></button>
+            <span class="picker" data-again="source" hidden>
+              <input type="file" data-imports="source" aria-label="Import another original" />
+              <button type="button" data-letters="Import" tabindex="-1" aria-hidden="true"></button>
+            </span>
           </div>
         </header>
         <div class="page">
@@ -33,12 +36,16 @@
             <div class="empty">
               <canvas data-sprite="drawer"></canvas>
               <p>An empty drawer. A PDF, Word, HTML, Markdown or text file would fit.</p>
-              <button
-                type="button"
-                class="primary"
-                data-opens="source-input"
-                data-letters="Import original"
-              ></button>
+              <span class="picker">
+                <input type="file" data-imports="source" aria-label="Import original" />
+                <button
+                  type="button"
+                  class="primary"
+                  data-letters="Import original"
+                  tabindex="-1"
+                  aria-hidden="true"
+                ></button>
+              </span>
             </div>
           </div>
         </div>
@@ -50,13 +57,29 @@
           <div class="tools">
             <button id="format-button" type="button" data-letters="Format" hidden></button>
             <button id="view-button" type="button" data-letters="Code" hidden></button>
-            <button type="button" data-opens="target-input" data-letters="Import"></button>
+            <span class="picker" data-again="target" hidden>
+              <input
+                type="file"
+                data-imports="target"
+                aria-label="Import another translation"
+                multiple
+              />
+              <button type="button" data-letters="Import" tabindex="-1" aria-hidden="true"></button>
+            </span>
           </div>
         </header>
         <div class="page">
           <div class="notice" id="missing" hidden>
             <p id="missing-text"></p>
-            <button type="button" data-opens="target-input" data-letters="Add pictures"></button>
+            <span class="picker">
+              <input type="file" data-imports="target" aria-label="Add pictures" multiple />
+              <button
+                type="button"
+                data-letters="Add pictures"
+                tabindex="-1"
+                aria-hidden="true"
+              ></button>
+            </span>
           </div>
           <div class="view">
             <div class="empty" id="target-empty">
@@ -65,12 +88,16 @@
                 A blank page. It takes HTML, Markdown or text. Select its pictures at the same time
                 to see them.
               </p>
-              <button
-                type="button"
-                class="primary"
-                data-opens="target-input"
-                data-letters="Import translation"
-              ></button>
+              <span class="picker">
+                <input type="file" data-imports="target" aria-label="Import translation" multiple />
+                <button
+                  type="button"
+                  class="primary"
+                  data-letters="Import translation"
+                  tabindex="-1"
+                  aria-hidden="true"
+                ></button>
+              </span>
             </div>
             <iframe
               id="preview"
@@ -110,8 +137,6 @@
     </div>
 
     <output id="toast" hidden></output>
-    <input id="source-input" type="file" class="offscreen" tabindex="-1" />
-    <input id="target-input" type="file" multiple class="offscreen" tabindex="-1" />
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
