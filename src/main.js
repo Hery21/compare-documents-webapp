@@ -54,18 +54,18 @@ async function render(nextView) {
 }
 
 async function openTranslation(files) {
-  const document = files.find((file) => !file.type.startsWith('image/'));
+  const doc = files.find((file) => !file.type.startsWith('image/'));
   for (const file of files) {
-    if (file !== document) images.set(file.name, URL.createObjectURL(file));
+    if (file !== doc) images.set(file.name, URL.createObjectURL(file));
   }
-  if (document) {
-    if (!['html', 'markdown', 'text'].includes(kindOf(document.name))) {
+  if (doc) {
+    if (!['html', 'markdown', 'text'].includes(kindOf(doc.name))) {
       status.value = 'The translation must be HTML, Markdown or text';
       return;
     }
     if (draft?.dirty && !confirm(`Discard the unexported changes to ${draft.name}?`)) return;
-    const text = (await document.text()).replace(/\r\n?/g, '\n');
-    draft = { name: document.name, text, dirty: false };
+    const text = (await doc.text()).replace(/\r\n?/g, '\n');
+    draft = { name: doc.name, text, dirty: false };
     persist();
   }
   await render(view);
